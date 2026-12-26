@@ -115,6 +115,7 @@ docs（在 BalanceOnly/Docs 里）
 | V0.75 | plot 帧加 Acc/Gro/GyroY |
 | V0.76 | 撤回 V0.75（plot 恢复 2 个量） |
 | V0.77 | 停稳后目标角直接回 AngleTrim |
+| V0.78 | 去掉速度变化率限幅 |
 
 ## 快速使用
 
