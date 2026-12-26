@@ -1,0 +1,131 @@
+﻿#include "stm32f10x.h"                  // Device header
+#include <string.h>
+#include <stdlib.h>
+#include "Serial.h"
+#include "Attitude.h"
+#include "Control.h"
+#include "Telemetry.h"
+
+/**
+  * 上位机通信（蓝牙 / USB-TTL，USART3，PB10/PB11，9600）
+  *
+  * 【发出去】每 100ms 一帧波形，格式可切换：
+  *     1 = VOFA+ FireWater ： plot:Angle,AngleAcc,AngleGro,AngleOut\r\n
+  *     0 = 江协科技（江科大）方括号： [plot,Angle,AngleAcc,AngleGro,AngleOut]\r\n
+  *
+  * 【收进来】用江协串口助手发命令（方括号包起来，不需要换行）：
+  *     [AP,5.0]        改角度环 Kp
+  *     [AI,0.1]        改角度环 Ki
+  *     [AD,5.0]        改角度环 Kd
+  *     [P]             打印当前 Kp/Ki/Kd
+  *     [F,1] / [F,0]   切换输出格式；[F] 查询
+  *     [A] / [D]       启动 / 停止
+  */
+#define TELEM_USE_FIREWATER	1
+uint8_t TelemFireWater = TELEM_USE_FIREWATER;
+
+#define TELEM_PERIOD_MS		100
+
+static uint16_t TelemetryTime;
+
+void Telemetry_Init(void)
+{
+	TelemetryTime = 0;
+	BlueSerial_Printf("\r\nBalanceOnly ready\r\n");
+	BlueSerial_Printf("cmd: [AP,5.0] [AI,0.1] [AD,5.0] [P] [F,1] [F,0] [A] [D]\r\n");
+	BlueSerial_Printf("key: K1 run/stop   K1 long: recal   K4: stop\r\n");
+}
+
+/**
+  * @brief  解析一条命令（内容不含方括号）
+  */
+static void Telemetry_Parse(char *p)
+{
+	char  *tok;
+	char   name[12];
+	uint8_t n;
+	float  v = 0.0f;
+	
+	/* ---- 名字：到 ':' 或 ',' 或空格为止，统一转大写 ---- */
+	while (*p == ' ') { p++; }
+	n = 0;
+	while ((*p != '\0') && (*p != ':') && (*p != ',') && (*p != ' ') && (n < sizeof(name) - 1))
+	{
+		char c = *p++;
+		if (c >= 'a' && c <= 'z') { c = (char)(c - 'a' + 'A'); }
+		name[n++] = c;
+	}
+	name[n] = '\0';
+	
+	if ((*p == ':') || (*p == ',')) { p++; }	/* 跳过分隔符 */
+	
+	tok = strtok(p, ",");
+	if (tok != NULL) { v = atof(tok); }
+	
+	/* ---- 角度环调参 ---- */
+	if (strcmp(name, "AP") == 0) { AnglePID.Kp = v; BlueSerial_Printf("[ok,kp,%.2f]\r\n", v); return; }
+	if (strcmp(name, "AI") == 0) { AnglePID.Ki = v; BlueSerial_Printf("[ok,ki,%.2f]\r\n", v); return; }
+	if (strcmp(name, "AD") == 0) { AnglePID.Kd = v; BlueSerial_Printf("[ok,kd,%.2f]\r\n", v); return; }
+	
+	if (strcmp(name, "P") == 0)
+	{
+		BlueSerial_Printf("[pid,%.2f,%.2f,%.2f]\r\n", AnglePID.Kp, AnglePID.Ki, AnglePID.Kd);
+		return;
+	}
+	
+	/* ---- 输出格式 ---- */
+	if (strcmp(name, "F") == 0)
+	{
+		if (tok != NULL)
+		{
+			TelemFireWater = (v != 0.0f) ? 1 : 0;
+			BlueSerial_Printf("[ok,format=%s]\r\n", TelemFireWater ? "firewater" : "jiangxie");
+		}
+		else
+		{
+			BlueSerial_Printf("[format,%s]\r\n", TelemFireWater ? "firewater" : "jiangxie");
+		}
+		return;
+	}
+	
+	/* ---- 启停 ---- */
+	if (strcmp(name, "A") == 0)
+	{
+		if (RunFlag) { BlueSerial_Printf("[err,already running]\r\n"); return; }
+		App_Arm();
+		return;
+	}
+	if (strcmp(name, "D") == 0) { App_Disarm(); return; }
+}
+
+/**
+  * @brief  收到一包就解析一包，主循环里调用
+  */
+void Telemetry_Poll(void)
+{
+	if (BlueSerial_RxFlag == 1)
+	{
+		Telemetry_Parse(BlueSerial_RxPacket);
+		BlueSerial_RxFlag = 0;
+	}
+}
+
+void Telemetry_Update(void)
+{
+	if ((uint16_t)(TickMs - TelemetryTime) < TELEM_PERIOD_MS)
+	{
+		return;
+	}
+	TelemetryTime = TickMs;
+	
+	if (TelemFireWater)
+	{
+		BlueSerial_Printf("plot:%.2f,%.2f,%.2f,%.2f\r\n",
+		                  Angle, AngleAcc, AngleGro, AnglePID.Out);
+	}
+	else
+	{
+		BlueSerial_Printf("[plot,%.2f,%.2f,%.2f,%.2f]\r\n",
+		                  Angle, AngleAcc, AngleGro, AnglePID.Out);
+	}
+}
