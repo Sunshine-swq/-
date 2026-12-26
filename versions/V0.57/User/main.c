@@ -15,9 +15,9 @@
 #include "Navigation.h"
 
 /*==============================================================================
- *  BalanceOnly —— 江协三环逻辑（角度 + 速度 + 转向）
+ *  BalanceOnly —— 三环逻辑（角度 + 速度 + 转向）
  *
- *  参数 / 写法全部照江协那份：
+ *  参数 / 写法全部照参考那份：
  *    - 姿态：AngleAcc = -atan2(AX,AZ)/π*180 + 0.5，α=0.01 互补滤波；
  *            陀螺零偏仍按 K1 时现场标定（不用写死的 16）
  *    - 角度环：5 / 0.1 / 5，OutOffset = 3，Out ±100
@@ -25,7 +25,7 @@
  *    - 转向环：4 / 3 / 0，Out = 差速 PWM ±50
  *    - 测速：Encoder_Get / 1320 / 0.05（我们自己的轮子：11 线×4×减速比 30）
  *    - 混控：Left = AvePWM + DifPWM/2，Right = AvePWM - DifPWM/2
- *    - |Angle| > 50° → RunFlag = 0（江协的倒地保护）
+ *    - |Angle| > 50° → RunFlag = 0（倒地保护）
  *
  *  只改了这些（我们自己的东西）：
  *    - 速度设定走 SpeedSet（[S,x] / K2K3）→ SpeedPID.Target = SpeedSet / WHEEL_CIRC
@@ -34,7 +34,7 @@
  *    - 速度环符号宏 SPEED_LOOP_DIR（我们实测这台车要 -1）
  *============================================================================*/
 
-/* 角度环：江协 5 / 0.1 / 5，OutOffset = 3（死区补偿） */
+/* 角度环： 5 / 0.1 / 5，OutOffset = 3（死区补偿） */
 PID_t AnglePID = {
 	.Kp = 5,
 	.Ki = 0.1,
@@ -49,7 +49,7 @@ PID_t AnglePID = {
 	.ErrorIntMin = -600,
 };
 
-/* 速度环：江协 2.0 / 0.05 / 0，Out = 目标倾角（度）±20 */
+/* 速度环： 2.0 / 0.05 / 0，Out = 目标倾角（度）±20 */
 PID_t SpeedPID = {
 	.Kp = 2.0,
 	.Ki = 0.05,
@@ -310,7 +310,7 @@ void TIM4_IRQHandler(void)
 			
 			Attitude_Update();
 			
-			/* 江协倒地保护：|Angle| > 50° → 停（FALL_PROTECT=0 时关闭） */
+			/* 倒地保护：|Angle| > 50° → 停（FALL_PROTECT=0 时关闭） */
 			if (FALL_PROTECT && (((Angle - AngleTrim) > FALL_ANGLE) || ((Angle - AngleTrim) < -FALL_ANGLE)))
 			{
 				if (RunFlag)
@@ -364,7 +364,7 @@ void TIM4_IRQHandler(void)
 			cntR = Encoder_Get(2);
 			
 			/* 我们自己的编码器：11 线 × 4 倍频 × 减速比 30 = 1320 计数/圈
-			 * （江协那份写的是 /44/0.05/9.27666，那是他车的减速比，不能用） */
+			 * （参考那份写的是 /44/0.05/9.27666，那是他车的减速比，不能用） */
 			LeftSpeed  = cntL / (ENC_COUNTS_PER_REV * (PERIOD_SPEED_MS / 1000.0f));
 			RightSpeed = cntR / (ENC_COUNTS_PER_REV * (PERIOD_SPEED_MS / 1000.0f));
 			
@@ -415,7 +415,7 @@ void TIM4_IRQHandler(void)
 				TurnPID.Target = NAV_TURN_FEED * NavTurnCmd;
 				TurnPID.Actual = DifSpeed;
 				PID_Update(&TurnPID);
-				DifPWM = (int16_t)(-TurnPID.Out);	/* 我们的电机/编码器方向和江协原版相反，这里取反 */
+				DifPWM = (int16_t)(-TurnPID.Out);	/* 我们的电机/编码器方向和原版相反，这里取反 */
 			}
 		}
 	}

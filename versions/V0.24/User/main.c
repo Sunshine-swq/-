@@ -14,23 +14,23 @@
 #include "Control.h"
 
 /*==============================================================================
- *  BalanceOnly —— 江协三环算法（角度 + 速度 + 转向）
+ *  BalanceOnly —— 三环算法（角度 + 速度 + 转向）
  *
- *  按江协「转向环实现转弯」那套：
+ *  按「转向环实现转弯」那套：
  *    10ms：IMU → 互补滤波 → 角度环 → AvePWM
  *          LeftPWM = AvePWM + DifPWM/2 ; RightPWM = AvePWM - DifPWM/2
  *    50ms：编码器测速 → AveSpeed / DifSpeed
  *          SpeedPID → AnglePID.Target = SpeedPID.Out + AngleTrim
  *          TurnPID  → DifPWM（差速 PWM）
  *
- *  江协算法，参数结合我们车：AnglePID 5/0.1/5（江协 3/3 追不上），
+ *  算法，参数结合我们车：AnglePID 5/0.1/5（ 3/3 追不上），
  *                         SpeedPID 2.0/0.05/0（±20°），TurnPID 2.0/0.05/0（±50）
- *  保留：AngleTrim（按 K1 时的角度，江协是 Angle 正好 0）、SpeedSet（[S,x] / K2K3）、
+ *  保留：AngleTrim（按 K1 时的角度，是 Angle 正好 0）、SpeedSet（[S,x] / K2K3）、
  *        串口调参（AngleKp/SpeedKp/TurnKp…）、[T,x] 转向给定。
  *  倒地自动停机 / 串口 [D] 仍按之前要求关闭。
  *============================================================================*/
 
-/* 角度环：算法用江协的；Kp/Kd 用我们之前实测调出来的 5/5（江协默认 3/3 追不上） */
+/* 角度环：算法用的；Kp/Kd 用我们之前实测调出来的 5/5（默认 3/3 追不上） */
 PID_t AnglePID = {
 	.Kp = 5,
 	.Ki = 0.1,
@@ -56,7 +56,7 @@ PID_t SpeedPID = {
 	.ErrorIntMin = -150,
 };
 
-/* 转向环：江协参数，Out 是左右轮的差速 PWM，限幅 ±50 */
+/* 转向环：参数，Out 是左右轮的差速 PWM，限幅 ±50 */
 PID_t TurnPID = {
 	.Kp = 2.0,
 	.Ki = 0.05,
@@ -291,7 +291,7 @@ void TIM4_IRQHandler(void)
 				/* 平衡车是“负增益”对象：前倾要往前冲，所以取反 */
 				AvePWM = (int16_t)(-AnglePID.Out);
 				
-				/* 江协混控：平均 PWM ± 差速 / 2 */
+				/* 混控：平均 PWM ± 差速 / 2 */
 				LeftPWM  = (int16_t)(AvePWM + DifPWM / 2);
 				RightPWM = (int16_t)(AvePWM - DifPWM / 2);
 				
@@ -322,11 +322,11 @@ void TIM4_IRQHandler(void)
 			cntR = Encoder_Get(2);
 			
 			/* 计数 → 转/秒：11 线 × 4 倍频 × 减速比 30 = 1320 计数/圈
-			 * （等价于江协的 /44/0.05/30，用的还是我们车自己的参数） */
+			 * （等价于的 /44/0.05/30，用的还是我们车自己的参数） */
 			LeftSpeed  = cntL / (ENC_COUNTS_PER_REV * (PERIOD_SPEED_MS / 1000.0f));
 			RightSpeed = cntR / (ENC_COUNTS_PER_REV * (PERIOD_SPEED_MS / 1000.0f));
 			AveSpeed   = (LeftSpeed + RightSpeed) / 2.0f;
-			DifSpeed   = LeftSpeed - RightSpeed;		/* 江协：差，不除 2 */
+			DifSpeed   = LeftSpeed - RightSpeed;		/* ：差，不除 2 */
 			
 			if (RunFlag)
 			{

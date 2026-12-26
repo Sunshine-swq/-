@@ -11,9 +11,9 @@
   *
   * 【发出去】每 100ms 一帧波形，格式可切换：
   *     1 = VOFA+ FireWater ： plot:Angle,AngleAcc,AngleGro,AngleOut\r\n
-  *     0 = 江协科技（江科大）方括号： [plot,Angle,AngleAcc,AngleGro,AngleOut]\r\n
+  *     0 = 方括号： [plot,Angle,AngleAcc,AngleGro,AngleOut]\r\n
   *
-  * 【收进来】用江协串口助手发命令（方括号包起来，不需要换行）：
+  * 【收进来】用串口助手发命令（方括号包起来，不需要换行）：
   *     [AP,5.0]        改角度环 Kp
   *     [AI,0.1]        改角度环 Ki
   *     [AD,5.0]        改角度环 Kd

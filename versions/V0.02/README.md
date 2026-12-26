@@ -15,7 +15,7 @@
 | 摇杆 | ✓ | ✗ |
 | 参数存 Flash | ✓ | ✗（文件已删） |
 | OLED | 3 页 | **1 页**（姿态 + 角度环） |
-| 串口遥测 | FireWater / 江协两版 | FireWater（`plot:Angle,AngleAcc,AngleGro,Out`） |
+| 串口遥测 | FireWater / 两版 | FireWater（`plot:Angle,AngleAcc,AngleGro,Out`） |
 | 陀螺零偏标定 | ✓（K1 启动时，500 点平均） | ✓ 同全功能版 |
 | 倒地保护（>50° 停机） | ✓ | ✓ |
 | 启动检查（|Angle|<10°） | ✓ | ✓ |

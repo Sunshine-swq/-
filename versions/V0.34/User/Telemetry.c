@@ -11,9 +11,9 @@
   *
   * 【发出去】每 100ms 一帧波形，格式可切换：
   *     1 = VOFA+ FireWater ： plot:Angle,AngleAcc,AngleGro,AngleOut\r\n
-  *     0 = 江协科技（江科大）方括号： [plot,Angle,AngleAcc,AngleGro,AngleOut]\r\n
+  *     0 = 方括号： [plot,Angle,AngleAcc,AngleGro,AngleOut]\r\n
   *
-  * 【收进来】用江协串口助手发命令（方括号包起来，不需要换行）：
+  * 【收进来】用串口助手发命令（方括号包起来，不需要换行）：
   *     [AP,5.0]        改角度环 Kp
   *     [AI,0.1]        改角度环 Ki
   *     [AD,5.0]        改角度环 Kd
@@ -21,7 +21,7 @@
   *     [F,1] / [F,0]   切换输出格式；[F] 查询
   *     [A]             启动（停止只能用 K1 / K4，[D] 已关闭）
   */
-#define TELEM_USE_FIREWATER	0		/* 0=江协方括号 [plot,...]；1=VOFA+ FireWater */
+#define TELEM_USE_FIREWATER	0		/* 0=方括号 [plot,...]；1=VOFA+ FireWater */
 uint8_t TelemFireWater = TELEM_USE_FIREWATER;
 
 #define TELEM_PERIOD_MS		100
@@ -68,7 +68,7 @@ static void Telemetry_Parse(char *p)
 	tok = strtok(p, ",");
 	if (tok != NULL)
 	{
-		/* ---- 江协摇杆：[joystick,LH,LV,RH,RV]（也可以发裸文本行） ----
+		/* ---- 摇杆：[joystick,LH,LV,RH,RV]（也可以发裸文本行） ----
 		 *   LV → 速度（转/秒）：SpeedPID.Target = LV / 25.0
 		 *   RH → 转向（差速）：TurnPID.Target  = RH / 25.0
 		 *   LH / RV 不用 */
@@ -88,7 +88,7 @@ static void Telemetry_Parse(char *p)
 			return;
 		}
 		
-		/* 江协滑条：[slider,AP,5] → 第二个字段是参数名，第三个是值 */
+		/* 滑条：[slider,AP,5] → 第二个字段是参数名，第三个是值 */
 		if (strcmp(name, "SLIDER") == 0)
 		{
 			char sub[12];
@@ -114,7 +114,7 @@ static void Telemetry_Parse(char *p)
 	}
 	
 	/* ---- 角度环调参 ----
-	 *   江协原版：[slider,AngleKp,5] / [slider,AngleKi,0.1] / [slider,AngleKd,5]
+	 *   原版：[slider,AngleKp,5] / [slider,AngleKi,0.1] / [slider,AngleKd,5]
 	 *   也兼容短名：[AP,5] / [slider,AP,5] / [AI,..] / [AD,..] / [AK,..] */
 	if ((strcmp(name, "AP") == 0) || (strcmp(name, "ANGLEKP") == 0))
 	{ AnglePID.Kp = v; BlueSerial_Printf("[ok,kp,%.2f]\r\n", v); return; }
@@ -225,7 +225,7 @@ void Telemetry_Update(void)
 	TelemetryTime = TickMs;
 	
 	/* 每 100ms 给上位机发一帧：Angle, 目标角 AnglePID.Target
-	 * （默认江协方括号格式；[F,1] 切 FireWater） */
+	 * （默认方括号格式；[F,1] 切 FireWater） */
 	if (TelemFireWater)
 	{
 		BlueSerial_Printf("plot:%.2f,%.2f\r\n", Angle, AnglePID.Target);

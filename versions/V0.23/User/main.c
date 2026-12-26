@@ -14,22 +14,22 @@
 #include "Control.h"
 
 /*==============================================================================
- *  BalanceOnly —— 江协三环算法（角度 + 速度 + 转向）
+ *  BalanceOnly —— 三环算法（角度 + 速度 + 转向）
  *
- *  按江协「转向环实现转弯」那套：
+ *  按「转向环实现转弯」那套：
  *    10ms：IMU → 互补滤波 → 角度环 → AvePWM
  *          LeftPWM = AvePWM + DifPWM/2 ; RightPWM = AvePWM - DifPWM/2
  *    50ms：编码器测速 → AveSpeed / DifSpeed
  *          SpeedPID → AnglePID.Target = SpeedPID.Out + AngleTrim
  *          TurnPID  → DifPWM（差速 PWM）
  *
- *  江协参数：AnglePID 3/0.1/3，SpeedPID 2.0/0.05/0（±20°），TurnPID 2.0/0.05/0（±50）
- *  保留：AngleTrim（按 K1 时的角度，江协是 Angle 正好 0）、SpeedSet（[S,x] / K2K3）、
+ *  参数：AnglePID 3/0.1/3，SpeedPID 2.0/0.05/0（±20°），TurnPID 2.0/0.05/0（±50）
+ *  保留：AngleTrim（按 K1 时的角度，是 Angle 正好 0）、SpeedSet（[S,x] / K2K3）、
  *        串口调参（AngleKp/SpeedKp/TurnKp…）、[T,x] 转向给定。
  *  倒地自动停机 / 串口 [D] 仍按之前要求关闭。
  *============================================================================*/
 
-/* 角度环：江协参数 3 / 0.1 / 3 */
+/* 角度环：参数 3 / 0.1 / 3 */
 PID_t AnglePID = {
 	.Kp = 3,
 	.Ki = 0.1,
@@ -55,7 +55,7 @@ PID_t SpeedPID = {
 	.ErrorIntMin = -150,
 };
 
-/* 转向环：江协参数，Out 是左右轮的差速 PWM，限幅 ±50 */
+/* 转向环：参数，Out 是左右轮的差速 PWM，限幅 ±50 */
 PID_t TurnPID = {
 	.Kp = 2.0,
 	.Ki = 0.05,
@@ -290,7 +290,7 @@ void TIM4_IRQHandler(void)
 				/* 平衡车是“负增益”对象：前倾要往前冲，所以取反 */
 				AvePWM = (int16_t)(-AnglePID.Out);
 				
-				/* 江协混控：平均 PWM ± 差速 / 2 */
+				/* 混控：平均 PWM ± 差速 / 2 */
 				LeftPWM  = (int16_t)(AvePWM + DifPWM / 2);
 				RightPWM = (int16_t)(AvePWM - DifPWM / 2);
 				
@@ -320,11 +320,11 @@ void TIM4_IRQHandler(void)
 			cntL = Encoder_Get(1);
 			cntR = Encoder_Get(2);
 			
-			/* 计数 → 转/秒（江协写法：/44 极数 /0.05 周期 /30 减速比） */
+			/* 计数 → 转/秒（写法：/44 极数 /0.05 周期 /30 减速比） */
 			LeftSpeed  = cntL / 44.0f / 0.05f / 30.0f;
 			RightSpeed = cntR / 44.0f / 0.05f / 30.0f;
 			AveSpeed   = (LeftSpeed + RightSpeed) / 2.0f;
-			DifSpeed   = LeftSpeed - RightSpeed;		/* 江协：差，不除 2 */
+			DifSpeed   = LeftSpeed - RightSpeed;		/* ：差，不除 2 */
 			
 			if (RunFlag)
 			{

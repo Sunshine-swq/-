@@ -1,13 +1,13 @@
-# BalanceCar_BalanceOnly —— 江协三环逻辑版（角度 + 速度 + 转向）
+﻿# BalanceCar_BalanceOnly —— 三环逻辑版（角度 + 速度 + 转向）
 
-> 控制逻辑照你给的江协代码：姿态 `AngleAcc+=0.5`、互补滤波 α=0.01（陀螺零偏改成现场标定）；
+> 控制逻辑照你给的参考代码：姿态 `AngleAcc+=0.5`、互补滤波 α=0.01（陀螺零偏改成现场标定）；
 > 三环 + 混控 + 倒地保护。我们自己的只有“串口调参 / 速度设定 / 显示 / 按键”。
 
-## 和江协代码一致的地方
+## 和参考代码一致的地方
 
 | 项 | 值 |
 |---|---|
-| 陀螺零偏 | **现场标定**（K1 启动时 500 点平均，代替江协写死的 `GY-=16`） |
+| 陀螺零偏 | **现场标定**（K1 启动时 500 点平均，代替写死的 `GY-=16`） |
 | 目标角零点 | **AngleTrim = 按 K1 时的 Angle**（摇杆给的是在它上面的偏移） |
 | 角度零点 | `AngleAcc = -atan2(AX,AZ)/π*180 + 0.5` |
 | 互补滤波 | `Angle = 0.01*AngleAcc + 0.99*AngleGro`，`AngleGro = Angle + GY/32768*2000*0.01` |
@@ -20,18 +20,18 @@
 | 倒地保护 | `|Angle| > 50° → RunFlag = 0` |
 | 控制周期 | 角度环 10ms，速度/转向环 50ms |
 
-## 我们自己加的（江协代码里没有的）
+## 我们自己加的（参考代码里没有的）
 
 | 项 | 说明 |
 |---|---|
-| `SPEED_LOOP_DIR` | 速度环符号：`-1` = `Target = -SpeedPID.Out`（这台车实测要 -1）；江协原版是 +Out |
+| `SPEED_LOOP_DIR` | 速度环符号：`-1` = `Target = -SpeedPID.Out`（这台车实测要 -1）；原版是 +Out |
 | `SpeedSet` / `[S,0.3]` / K2K3 | 速度给定 = `SpeedSet / WHEEL_CIRC` → `SpeedPID.Target` |
 | `[T,0.3]` | 转向给定 → `TurnPID.Target`（左右速度差，转/秒） |
 | 串口调参 | `[slider,AngleKp,..]`、`SpeedKp`、`TurnKp`、`Offset` 等 |
 | OLED 2 页 | K2 长按翻页 |
 | `[E]` / `[P]` / `[A]` | 调试 / 打印参数 / 串口启动 |
 
-> 说明：`[D]` 仍是关掉的（停止用 K1 / K4）；倒地保护这次按江协重新打开了（`|Angle|>50°` 自动停，串口会打 `[err,fall,Ang=..]`）。
+> 说明：`[D]` 仍是关掉的（停止用 K1 / K4）；倒地保护这次按重新打开了（`|Angle|>50°` 自动停，串口会打 `[err,fall,Ang=..]`）。
 
 ## 参数
 
@@ -43,7 +43,7 @@ PID_t SpeedPID = { .Kp=2.0, .Ki=0.05, .Kd=0, ... };
 PID_t TurnPID  = { .Kp=4, .Ki=3, .Kd=0, ... };
 ```
 
-> `TurnPID.Ki=3` 是江协原值（很大），要注意转向环积分饱和。
+> `TurnPID.Ki=3` 是原值（很大），要注意转向环积分饱和。
 
 ## 按键
 
@@ -54,7 +54,7 @@ PID_t TurnPID  = { .Kp=4, .Ki=3, .Kd=0, ... };
 | K3 | 减速 −0.10 m/s | — |
 | K4 | 忽略（防误触） | 停止（长按 ≥1s） |
 
-每 100ms 会向上位机发一帧 `[plot,Angle,Target]`（默认江协方括号；`[F,1]` 切 `plot:Angle,Target`）。
+每 100ms 会向上位机发一帧 `[plot,Angle,Target]`（默认方括号；`[F,1]` 切 `plot:Angle,Target`）。
 只在 `RunFlag=1`（RUN）时才发这两类数据。
 
 每 500ms 还会自动发一帧状态 `[st,Ang=..,Trim=..,Tgt=..,AO=..,PWM=L/R,LSp=..,RSp=..,SpT=..,SpO=..,TuO=..,Run=..]`。
@@ -76,7 +76,7 @@ PID_t TurnPID  = { .Kp=4, .Ki=3, .Kd=0, ... };
 | `[slider,TurnKd,0]` / `[TD,0]` | 转向环 Kd |
 | `[slider,Offset,3]` | 角度环死区补偿 OutOffset |
 | `[S,0.3]` | 速度给定 0.3 m/s |
-| `[joystick,LH,LV,RH,RV]` | 江协摇杆：`LV/25` → 速度(转/秒)，`RH/25` → 转向(差速)；也可裸文本行 `joystick,...`（回车结尾） |
+| `[joystick,LH,LV,RH,RV]` | 摇杆：`LV/25` → 速度(转/秒)，`RH/25` → 转向(差速)；也可裸文本行 `joystick,...`（回车结尾） |
 | `[T,0.3]` | 转向给定 0.3 转/秒（左右差速） |
 | `[G,1.0,0.0]` | 航点：以**当前静止位置**为原点、车头为 +X 走到 (1.0, 0.0) 米（每次 [G] 都重设原点） |
 | `[G,x1,y1,x2,y2,...]` | 多点巡航（最多 8 个点） |
@@ -108,7 +108,7 @@ PID_t TurnPID  = { .Kp=4, .Ki=3, .Kd=0, ... };
 ## 文件
 
 - `User/main.c` — 三环 + 启停 + 调速
-- `User/Attitude.c/.h` — 江协式姿态（`GY-=16`、`+0.5`、α=0.01）
+- `User/Attitude.c/.h` — 式姿态（`GY-=16`、`+0.5`、α=0.01）
 - `User/Control.h` — 周期、保护、参数、全局
 - `User/Display.c/.h` — 2 页 OLED
 - `User/Telemetry.c/.h` — 串口命令

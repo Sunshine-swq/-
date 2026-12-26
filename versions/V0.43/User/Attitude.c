@@ -6,18 +6,18 @@
 #include <math.h>
 
 /**
-  * 姿态解算：加速度计 + 陀螺互补滤波（江协的公式 + 我们的现场标定）
+  * 姿态解算：加速度计 + 陀螺互补滤波（参考公式 + 我们的现场标定）
   *
-  *   AngleAcc = -atan2(AX, AZ) / π * 180 + 0.5     加速度计解算（+0.5 = 江协的角度零点）
+  *   AngleAcc = -atan2(AX, AZ) / π * 180 + 0.5     加速度计解算（+0.5 = 角度零点）
   *   AngleGro = Angle + GyroY * DT                 陀螺积分
   *   Angle    = ALPHA*AngleAcc + (1-ALPHA)*AngleGro
   *
   *   陀螺零偏：按 K1 启动时现场标定（Attitude_Calibrate）——
-  *   这次改成标定而不是江协的写死 GY-=16（换板子/换陀螺也能用）。
+  *   这次改成标定而不是写死 GY-=16（换板子/换陀螺也能用）。
   */
 #define ATT_DT			0.01f
 #define ATT_ALPHA		0.01f
-#define ANGLE_OFFSET	0.5f		/* 江协代码里的角度零点 */
+#define ANGLE_OFFSET	0.5f		/* 代码里的角度零点 */
 
 #define GYRO_LSB		16.38f		/* ±2000dps：32768/2000 */
 #define GYRO_BIAS_NUM	500			/* 每次采样次数 */

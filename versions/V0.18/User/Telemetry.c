@@ -11,9 +11,9 @@
   *
   * 【发出去】每 100ms 一帧波形，格式可切换：
   *     1 = VOFA+ FireWater ： plot:Angle,AngleAcc,AngleGro,AngleOut\r\n
-  *     0 = 江协科技（江科大）方括号： [plot,Angle,AngleAcc,AngleGro,AngleOut]\r\n
+  *     0 = 方括号： [plot,Angle,AngleAcc,AngleGro,AngleOut]\r\n
   *
-  * 【收进来】用江协串口助手发命令（方括号包起来，不需要换行）：
+  * 【收进来】用串口助手发命令（方括号包起来，不需要换行）：
   *     [AP,5.0]        改角度环 Kp
   *     [AI,0.1]        改角度环 Ki
   *     [AD,5.0]        改角度环 Kd
@@ -62,7 +62,7 @@ static void Telemetry_Parse(char *p)
 	tok = strtok(p, ",");
 	if (tok != NULL)
 	{
-		/* 江协滑条：[slider,AP,5] → 第二个字段是参数名，第三个是值 */
+		/* 滑条：[slider,AP,5] → 第二个字段是参数名，第三个是值 */
 		if (strcmp(name, "SLIDER") == 0)
 		{
 			char sub[12];
@@ -88,7 +88,7 @@ static void Telemetry_Parse(char *p)
 	}
 	
 	/* ---- 角度环调参 ----
-	 *   江协原版：[slider,AngleKp,5] / [slider,AngleKi,0.1] / [slider,AngleKd,5]
+	 *   原版：[slider,AngleKp,5] / [slider,AngleKi,0.1] / [slider,AngleKd,5]
 	 *   也兼容短名：[AP,5] / [slider,AP,5] / [AI,..] / [AD,..] / [AK,..] */
 	if ((strcmp(name, "AP") == 0) || (strcmp(name, "ANGLEKP") == 0))
 	{ AnglePID.Kp = v; BlueSerial_Printf("[ok,kp,%.2f]\r\n", v); return; }

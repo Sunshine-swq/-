@@ -6,20 +6,20 @@
 #include <math.h>
 
 /**
-  * 姿态解算：按江协代码的逻辑
+  * 姿态解算：按参考代码的逻辑
   *
   *   GY -= 16;                                     // 陀螺零偏（原始值）
   *   AngleAcc = -atan2(AX, AZ)/3.14159*180 + 0.5;  // 加速度计角（+0.5 是角度零点）
   *   AngleGro = Angle + GY/32768*2000*0.01;        // 陀螺积分
   *   Angle    = 0.01*AngleAcc + 0.99*AngleGro;     // 互补滤波
   *
-  * 江协原版就是这样写死的两个偏移（16 和 0.5），不再做运行时陀螺标定。
+  * 原版就是这样写死的两个偏移（16 和 0.5），不再做运行时陀螺标定。
   * 如果以后换板子/换陀螺，这两个数要重新对。
   */
 #define ATT_DT			0.01f
 #define ATT_ALPHA		0.01f
-#define GYRO_BIAS_Y		16			/* 江协代码里写死的陀螺零偏 */
-#define ANGLE_OFFSET	0.5f		/* 江协代码里写死的角度零点 */
+#define GYRO_BIAS_Y		16			/* 参考代码里写死的陀螺零偏 */
+#define ANGLE_OFFSET	0.5f		/* 参考代码里写死的角度零点 */
 
 float Angle, AngleAcc, AngleGro, GyroY, Yaw;
 

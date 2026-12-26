@@ -5,10 +5,10 @@
 #include "PID.h"
 
 /*==============================================================================
- *  Control.h —— 江协三环版的参数和全局状态（角度 + 速度 + 转向）
+ *  Control.h —— 三环版的参数和全局状态（角度 + 速度 + 转向）
  *============================================================================*/
 
-/* ---- 机械参数（按江协代码：减速比 9.27666） ---- */
+/* ---- 机械参数（按参考代码：减速比 9.27666） ---- */
 #define ENC_COUNTS_PER_REV	(44.0f * 9.27666f)	/* 11 线 × 4 倍频 × 9.27666 */
 #define WHEEL_CIRC			0.2042f		/* 轮子外周长（米） */
 #define METERS_PER_COUNT	(WHEEL_CIRC / ENC_COUNTS_PER_REV)
@@ -17,7 +17,7 @@
 #define PERIOD_ANGLE_MS		10			/* 角度环 100Hz */
 #define PERIOD_SPEED_MS		50			/* 速度环 20Hz */
 
-/* ---- 保护（江协：|Angle| > 50° 判定倒地，自动停） ---- */
+/* ---- 保护（参考：|Angle| > 50° 判定倒地，自动停） ---- */
 #define FALL_ANGLE			50.0f
 #define ARM_ANGLE			50.0f		/* 启动时车必须基本立正 */
 
@@ -26,7 +26,7 @@
 #define SPEED_STEP			0.10f		/* 按键一次 ±（m/s） */
 
 /* ---- 速度环方向 ----
- * 江协代码是 AnglePID.Target = SpeedPID.Out（+1）。
+ * 参考代码是 AnglePID.Target = SpeedPID.Out（+1）。
  * 我们这台车之前实测 +1 会往一个方向跑，-1 才大致站住，所以先留 -1。 */
 #define SPEED_LOOP_DIR		-1
 
