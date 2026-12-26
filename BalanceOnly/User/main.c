@@ -14,6 +14,15 @@
 #include "Control.h"
 #include "Navigation.h"
 
+/* 3 点中值：用来剔除编码器速度的野值 */
+static float Med3(float a, float b, float c)
+{
+	if (a > b) { float t = a; a = b; b = t; }
+	if (b > c) { float t = b; b = c; c = t; }
+	if (a > b) { float t = a; a = b; b = t; }
+	return b;
+}
+
 
 /*==============================================================================
  *  BalanceOnly —— 江协三环逻辑（角度 + 速度 + 转向）
@@ -384,6 +393,33 @@ void TIM4_IRQHandler(void)
 			LeftSpeed  = cntL / (ENC_COUNTS_PER_REV * (PERIOD_SPEED_MS / 1000.0f));
 			RightSpeed = cntR / (ENC_COUNTS_PER_REV * (PERIOD_SPEED_MS / 1000.0f));
 			
+			
+			/* 编码器中值滤波（3 点）+ 变化率限幅：
+			 * 单帧野值（实测偶有 ~0 跳到 -10 转/秒）被中值直接剔除；
+			 * 变化率再限幅 4 转/秒/50ms（真加速也到不了这么快），兜底连续异常。 */
+			{
+				static float winL[3], winR[3];
+				static uint8_t idx = 0;
+				static float lastL = 0.0f, lastR = 0.0f;
+				float mL, mR;
+				
+				winL[idx] = LeftSpeed;
+				winR[idx] = RightSpeed;
+				idx = (uint8_t)((idx + 1) % 3);
+				
+				mL = Med3(winL[0], winL[1], winL[2]);
+				mR = Med3(winR[0], winR[1], winR[2]);
+				
+				if ((mL - lastL) >  4.0f) { mL = lastL + 4.0f; }
+				if ((mL - lastL) < -4.0f) { mL = lastL - 4.0f; }
+				if ((mR - lastR) >  4.0f) { mR = lastR + 4.0f; }
+				if ((mR - lastR) < -4.0f) { mR = lastR - 4.0f; }
+				
+				lastL = mL;
+				lastR = mR;
+				LeftSpeed = mL;
+				RightSpeed = mR;
+			}
 			
 			AveSpeed = (LeftSpeed + RightSpeed) / 2.0f;
 			DifSpeed = LeftSpeed - RightSpeed;
