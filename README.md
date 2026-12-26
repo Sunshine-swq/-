@@ -113,6 +113,7 @@ docs（在 BalanceOnly/Docs 里）
 | V0.73 | 松手减速斜坡 |
 | V0.74 | 减速斜坡调短 |
 | V0.75 | plot 帧加 Acc/Gro/GyroY |
+| V0.76 | 撤回 V0.75（plot 恢复 2 个量） |
 
 ## 快速使用
 
