@@ -22,7 +22,7 @@
 #define SPEED_LPF_A			0.5f		/* 速度/差速反馈一阶低通系数（每 50ms；越大越快） */
 #define SPEED_INT_SEP		1.0f		/* 速度环积分分离阈值（转/秒）：|误差|>它时不积分 */
 #define TURN_INT_SEP		1.0f		/* 转向环积分分离阈值（转/秒）：|误差|>它时不积分 */
-#define SPEED_DECEL_STEP	0.50f		/* 松手减速斜坡：每 50ms 最多降这么多 转/秒 */
+#define SPEED_DECEL_STEP	1.50f		/* 松手减速斜坡：每 50ms 最多降这么多 转/秒 */
 
 /* ---- 保护（江协：|Angle| > 50° 判定倒地，自动停） ---- */
 #define FALL_ANGLE			70.0f
