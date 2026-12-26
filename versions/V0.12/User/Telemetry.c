@@ -31,7 +31,7 @@ static uint16_t TelemetryTime;
 void Telemetry_Init(void)
 {
 	TelemetryTime = 0;
-	BlueSerial_Printf("\r\nBalanceOnly+Speed ready\r\n");
+	BlueSerial_Printf("\r\nBalance+Speed ready\r\n");
 	BlueSerial_Printf("cmd: [slider,AngleKp,5] [slider,SpeedKp,2.0] [S,0.3] [P]\r\n");
 	BlueSerial_Printf("key: K1 run/stop  K2/K3 speed  K2long page  K4 stop\r\n");
 }

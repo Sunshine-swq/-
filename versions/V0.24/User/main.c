@@ -14,7 +14,7 @@
 #include "Control.h"
 
 /*==============================================================================
- *  BalanceOnly —— 三环算法（角度 + 速度 + 转向）
+ *  Balance —— 三环算法（角度 + 速度 + 转向）
  *
  *  按「转向环实现转弯」那套：
  *    10ms：IMU → 互补滤波 → 角度环 → AvePWM
@@ -179,7 +179,7 @@ int main(void)
 	
 	/* 开机提示（等用户把车扶正） */
 	OLED_Clear();
-	OLED_Printf(0, 0,  OLED_6X8, "BalanceOnly+Spd");
+	OLED_Printf(0, 0,  OLED_6X8, "Balance+Spd");
 	OLED_Printf(0, 16, OLED_6X8, "Angle %6.2f", Angle);
 	OLED_Printf(0, 32, OLED_6X8, "Hold upright");
 	OLED_Printf(0, 40, OLED_6X8, "K1 calib & run");

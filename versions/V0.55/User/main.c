@@ -15,7 +15,7 @@
 #include "Navigation.h"
 
 /*==============================================================================
- *  BalanceOnly —— 三环逻辑（角度 + 速度 + 转向）
+ *  Balance —— 三环逻辑（角度 + 速度 + 转向）
  *
  *  参数 / 写法全部照参考那份：
  *    - 姿态：AngleAcc = -atan2(AX,AZ)/π*180 + 0.5，α=0.01 互补滤波；
@@ -206,7 +206,7 @@ int main(void)
 	
 	/* 开机提示 */
 	OLED_Clear();
-	OLED_Printf(0, 0,  OLED_6X8, "BalanceOnly JX");
+	OLED_Printf(0, 0,  OLED_6X8, "Balance JX");
 	OLED_Printf(0, 16, OLED_6X8, "Angle %6.2f", Angle);
 	OLED_Printf(0, 32, OLED_6X8, "Hold upright");
 	OLED_Printf(0, 40, OLED_6X8, "K1 run / stop");

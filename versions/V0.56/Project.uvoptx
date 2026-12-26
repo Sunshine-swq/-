@@ -22,7 +22,7 @@
   </DaveTm>
 
   <Target>
-    <TargetName>BalanceOnly</TargetName>
+    <TargetName>Balance</TargetName>
     <ToolsetNumber>0x4</ToolsetNumber>
     <ToolsetName>ARM-ADS</ToolsetName>
     <TargetOption>

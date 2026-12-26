@@ -33,7 +33,7 @@ void Telemetry_Init(void)
 {
 	TelemetryTime = 0;
 	TelemetryTime2 = 0;
-	BlueSerial_Printf("\r\nBalanceOnly+Speed ready\r\n");
+	BlueSerial_Printf("\r\nBalance+Speed ready\r\n");
 	BlueSerial_Printf("[boot,por=%d,pin=%d,sw=%d,wdt=%d]\r\n",
 	                  RCC_GetFlagStatus(RCC_FLAG_PORRST) != RESET,
 	                  RCC_GetFlagStatus(RCC_FLAG_PINRST) != RESET,
