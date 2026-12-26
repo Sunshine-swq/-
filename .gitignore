@@ -1,0 +1,18 @@
+# Keil / 编译产物
+Objects/
+Listings/
+DebugConfig/
+*.uvguix.*
+*.o
+*.d
+*.crf
+*.axf
+*.hex
+*.bin
+*.map
+*.lst
+*.lnp
+*.dep
+*.build_log.htm
+*.uvguix.*
+JLinkLog.txt
