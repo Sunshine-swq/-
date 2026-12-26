@@ -1,0 +1,345 @@
+﻿#include "stm32f10x.h"                  // Device header
+#include "Delay.h"
+#include "OLED.h"
+#include "LED.h"
+#include "Timer.h"
+#include "Key.h"
+#include "Motor.h"
+#include "Encoder.h"
+#include "Serial.h"
+#include "PID.h"
+#include "Attitude.h"
+#include "Display.h"
+#include "Telemetry.h"
+#include "Control.h"
+
+/*==============================================================================
+ *  BalanceOnly —— 江协三环逻辑（角度 + 速度 + 转向）
+ *
+ *  参数 / 写法全部照江协那份：
+ *    - 姿态：AngleAcc = -atan2(AX,AZ)/π*180 + 0.5，α=0.01 互补滤波；
+ *            陀螺零偏仍按 K1 时现场标定（不用写死的 16）
+ *    - 角度环：5 / 0.1 / 5，OutOffset = 3，Out ±100
+ *    - 速度环：2 / 0.05 / 0，Out = 目标倾角 ±20
+ *    - 转向环：4 / 3 / 0，Out = 差速 PWM ±50
+ *    - 测速：Encoder_Get / 1320 / 0.05（我们自己的轮子：11 线×4×减速比 30）
+ *    - 混控：Left = AvePWM + DifPWM/2，Right = AvePWM - DifPWM/2
+ *    - |Angle| > 50° → RunFlag = 0（江协的倒地保护）
+ *
+ *  只改了这些（我们自己的东西）：
+ *    - 速度设定走 SpeedSet（[S,x] / K2K3）→ SpeedPID.Target = SpeedSet / WHEEL_CIRC
+ *    - 转向给定 [T,x] → TurnPID.Target
+ *    - 串口调参 [slider,AngleKp,5] 等
+ *    - 速度环符号宏 SPEED_LOOP_DIR（我们实测这台车要 -1）
+ *============================================================================*/
+
+/* 角度环：江协 5 / 0.1 / 5，OutOffset = 3（死区补偿） */
+PID_t AnglePID = {
+	.Kp = 5,
+	.Ki = 0.1,
+	.Kd = 5,
+	
+	.OutMax = 100,
+	.OutMin = -100,
+	
+	.OutOffset = 3,
+	
+	.ErrorIntMax = 600,
+	.ErrorIntMin = -600,
+};
+
+/* 速度环：江协 2.0 / 0.05 / 0，Out = 目标倾角（度）±20 */
+PID_t SpeedPID = {
+	.Kp = 2.0,
+	.Ki = 0.05,
+	.Kd = 0,
+	
+	.OutMax = 20,
+	.OutMin = -20,
+	
+	.ErrorIntMax = 150,
+	.ErrorIntMin = -150,
+};
+
+/* 转向环：江协 4 / 3 / 0，Out = 差速 PWM ±50 */
+PID_t TurnPID = {
+	.Kp = 4,
+	.Ki = 3,
+	.Kd = 0,
+	
+	.OutMax = 50,
+	.OutMin = -50,
+	
+	.ErrorIntMax = 20,
+	.ErrorIntMin = -20,
+};
+
+/*==============================================================================
+ *  全局状态
+ *============================================================================*/
+uint8_t RunFlag = 0;				/* 1 = 正在平衡 */
+volatile uint16_t TickMs = 0;		/* 开机毫秒数，1ms 中断里累加 */
+
+uint8_t KeyNum;
+
+volatile uint8_t FallFlag = 0;		/* 倒地保护触发过（主循环打印一次） */
+
+int16_t LeftPWM, RightPWM;			/* 左右轮最终 PWM */
+int16_t AvePWM;						/* 平均 PWM */
+int16_t DifPWM;						/* 差速 PWM（转向环输出） */
+
+float LeftSpeed, RightSpeed;		/* 转/秒 */
+float AveSpeed;						/* 平均速度（转/秒） */
+float DifSpeed;						/* 左右速度差（转/秒） */
+float SpeedSet;						/* 手动速度设定（m/s） */
+
+/*==============================================================================
+ *  启停
+ *============================================================================*/
+void App_Arm(void)
+{
+	/* 车没立正就不许启动 */
+	if ((Angle > ARM_ANGLE) || (Angle < -ARM_ANGLE))
+	{
+		BlueSerial_Printf("[err,not upright,%.1f]\r\n", Angle);
+		return;
+	}
+	
+	/* ---- 陀螺零偏：本次上电只标一次 ---- */
+	if (CalibDone == 0)
+	{
+		OLED_Clear();
+		OLED_Printf(0, 0,  OLED_6X8, "Calibrating...");
+		OLED_Printf(0, 16, OLED_6X8, "Keep still!");
+		OLED_Update();
+		
+		if (Attitude_Calibrate() == 0)
+		{
+			BlueSerial_Printf("[err,keep still]\r\n");
+			OLED_Clear();
+			OLED_Printf(0, 0, OLED_6X8, "Calib failed");
+			OLED_Printf(0, 16, OLED_6X8, "Press K1 retry");
+			OLED_Update();
+			return;
+		}
+	}
+	
+	PID_Init(&AnglePID);
+	PID_Init(&SpeedPID);
+	PID_Init(&TurnPID);
+	
+	AnglePID.Target = 0;
+	SpeedPID.Target = 0;
+	TurnPID.Target = 0;
+	DifPWM = 0;
+	
+	RunFlag = 1;
+	
+	BlueSerial_Printf("[arm,ok]\r\n");
+}
+
+void App_Disarm(void)
+{
+	RunFlag = 0;
+	Motor_SetPWM(1, 0);
+	Motor_SetPWM(2, 0);
+	DifPWM = 0;
+	SpeedPID.Target = 0;
+	TurnPID.Target = 0;
+	SpeedSet = 0;
+	PID_Init(&AnglePID);
+	PID_Init(&SpeedPID);
+	PID_Init(&TurnPID);
+	
+	BlueSerial_Printf("[off]\r\n");
+}
+
+/*==============================================================================
+ *  调速：K2/K3 和串口 [S,...] 都走这里
+ *============================================================================*/
+void App_SetSpeed(float mps)
+{
+	if (mps >  SPEED_SET_MAX) { mps =  SPEED_SET_MAX; }
+	if (mps < -SPEED_SET_MAX) { mps = -SPEED_SET_MAX; }
+	
+	SpeedSet = mps;
+	SpeedPID.Target = SpeedSet / WHEEL_CIRC;	/* m/s → 转/秒 */
+}
+
+/*==============================================================================
+ *  main
+ *============================================================================*/
+int main(void)
+{
+	OLED_Init();
+	Attitude_Init();			/* MPU6050_Init + 用加速度计给初始角度 */
+	Motor_Init();
+	Encoder_Init();
+	LED_Init();
+	Key_Init();
+	BlueSerial_Init();
+	Telemetry_Init();
+	Display_Init();
+	
+	/* 开机提示 */
+	OLED_Clear();
+	OLED_Printf(0, 0,  OLED_6X8, "BalanceOnly JX");
+	OLED_Printf(0, 16, OLED_6X8, "Angle %6.2f", Angle);
+	OLED_Printf(0, 32, OLED_6X8, "Hold upright");
+	OLED_Printf(0, 40, OLED_6X8, "K1 run / stop");
+	OLED_Update();
+	Delay_ms(1500);
+	
+	Timer_Init();				/* 最后再启动 1ms 节拍 */
+	
+	while (1)
+	{
+		KeyNum = Key_GetNum();
+		if (KeyNum != 0) { BlueSerial_Printf("[key,%d]\r\n", KeyNum); }
+		if (KeyNum == 1)					/* K1 短按：启动 / 停止 */
+		{
+			if (RunFlag) { App_Disarm(); }
+			else         { App_Arm();    }
+		}
+		else if (KeyNum == 2)				/* K2 短按：加速 */
+		{
+			App_SetSpeed(SpeedSet + SPEED_STEP);
+			BlueSerial_Printf("[spd,%.2f]\r\n", SpeedSet);
+		}
+		else if (KeyNum == 3)				/* K3 短按：减速 */
+		{
+			App_SetSpeed(SpeedSet - SPEED_STEP);
+			BlueSerial_Printf("[spd,%.2f]\r\n", SpeedSet);
+		}
+		else if (KeyNum == 4)				/* K4 短按：直接停 */
+		{
+			App_Disarm();
+		}
+		else if (KeyNum == 12)				/* K2 长按：换显示页 */
+		{
+			Display_NextPage();
+		}
+		else if (KeyNum == 11)				/* K1 长按：下次启动重新标定 */
+		{
+			CalibDone = 0;
+			BlueSerial_Printf("[ok,recal on next start]\r\n");
+		}
+		
+		if (FallFlag)
+		{
+			FallFlag = 0;
+			BlueSerial_Printf("[err,fall,Ang=%.1f]\r\n", Angle);
+		}
+		
+		if (RunFlag) { LED_ON(); }
+		else         { LED_OFF(); }
+		
+		/* 上位机：收命令 + 发数据 */
+		Telemetry_Poll();
+		Telemetry_Update();
+		
+		/* OLED 刷新（5Hz） */
+		{
+			static uint16_t DisplayTime;
+			if ((uint16_t)(TickMs - DisplayTime) >= 200)
+			{
+				DisplayTime = TickMs;
+				Display_Update();
+			}
+		}
+	}
+}
+
+/*==============================================================================
+ *  1ms 定时中断：所有控制都在这里跑
+ *============================================================================*/
+void TIM4_IRQHandler(void)
+{
+	static uint16_t AngleCount;
+	static uint16_t SpeedCount;
+	
+	if (TIM_GetITStatus(TIM4, TIM_IT_Update) == SET)
+	{
+		TIM_ClearITPendingBit(TIM4, TIM_IT_Update);
+		
+		TickMs++;
+		Key_Tick();
+		
+		/* ============ 10ms：姿态 + 角度环 ============ */
+		AngleCount++;
+		if (AngleCount >= PERIOD_ANGLE_MS)
+		{
+			AngleCount = 0;
+			
+			Attitude_Update();
+			
+			/* 江协倒地保护：|Angle| > 50° → 停（FALL_PROTECT=0 时关闭） */
+			if (FALL_PROTECT && ((Angle > FALL_ANGLE) || (Angle < -FALL_ANGLE)))
+			{
+				if (RunFlag)
+				{
+					RunFlag = 0;
+					FallFlag = 1;
+					Motor_SetPWM(1, 0);
+					Motor_SetPWM(2, 0);
+				}
+			}
+			
+			if (RunFlag)
+			{
+				AnglePID.Actual = Angle;
+				PID_Update(&AnglePID);
+				
+				AvePWM = (int16_t)(-AnglePID.Out);
+				
+				/* 江协混控：平均 PWM ± 差速 / 2 */
+				LeftPWM  = (int16_t)(AvePWM + DifPWM / 2);
+				RightPWM = (int16_t)(AvePWM - DifPWM / 2);
+				
+				if (LeftPWM  > 100)  { LeftPWM  = 100;  }
+				if (LeftPWM  < -100) { LeftPWM  = -100; }
+				if (RightPWM > 100)  { RightPWM = 100;  }
+				if (RightPWM < -100) { RightPWM = -100; }
+				
+				Motor_SetPWM(1, LeftPWM);
+				Motor_SetPWM(2, RightPWM);
+			}
+			else
+			{
+				Motor_SetPWM(1, 0);
+				Motor_SetPWM(2, 0);
+			}
+		}
+		
+		/* ============ 50ms：测速 + 速度环 + 转向环 ============ */
+		SpeedCount++;
+		if (SpeedCount >= PERIOD_SPEED_MS)
+		{
+			int16_t cntL, cntR;
+			
+			SpeedCount = 0;
+			
+			cntL = Encoder_Get(1);
+			cntR = Encoder_Get(2);
+			
+			/* 我们自己的编码器：11 线 × 4 倍频 × 减速比 30 = 1320 计数/圈
+			 * （江协那份写的是 /44/0.05/9.27666，那是他车的减速比，不能用） */
+			LeftSpeed  = cntL / (ENC_COUNTS_PER_REV * (PERIOD_SPEED_MS / 1000.0f));
+			RightSpeed = cntR / (ENC_COUNTS_PER_REV * (PERIOD_SPEED_MS / 1000.0f));
+			
+			AveSpeed = (LeftSpeed + RightSpeed) / 2.0f;
+			DifSpeed = LeftSpeed - RightSpeed;
+			
+			if (RunFlag)
+			{
+				SpeedPID.Actual = AveSpeed;
+				PID_Update(&SpeedPID);
+				AnglePID.Target = SPEED_LOOP_DIR * SpeedPID.Out;	/* 江协是 +Out */
+				
+				TurnPID.Actual = DifSpeed;
+				PID_Update(&TurnPID);
+				DifPWM = (int16_t)TurnPID.Out;
+			}
+		}
+	}
+}
