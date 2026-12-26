@@ -1,0 +1,63 @@
+﻿#ifndef __CONTROL_H
+#define __CONTROL_H
+
+#include "stm32f10x.h"
+#include "PID.h"
+
+/*==============================================================================
+ *  Control.h —— 江协三环版的参数和全局状态（角度 + 速度 + 转向）
+ *============================================================================*/
+
+/* ---- 机械参数（按我们自己的轮子/编码器） ---- */
+#define ENC_COUNTS_PER_REV	1320.0f		/* 11 线 × 4 倍频 × 减速比 30 */
+#define WHEEL_CIRC			0.2042f		/* 轮子外周长（米） */
+#define METERS_PER_COUNT	(WHEEL_CIRC / ENC_COUNTS_PER_REV)
+
+/* ---- 控制周期 ---- */
+#define PERIOD_ANGLE_MS		10			/* 角度环 100Hz */
+#define PERIOD_SPEED_MS		50			/* 速度环 20Hz */
+
+/* ---- 保护（江协：|Angle| > 50° 判定倒地，自动停） ---- */
+#define FALL_ANGLE			50.0f
+#define ARM_ANGLE			50.0f		/* 启动时车必须基本立正 */
+
+/* 倒地自动停机开关：1 = 江协原版（|Angle|>50° 自动停）；0 = 关闭，只有 K1/K4 能停 */
+#define FALL_PROTECT		0
+
+/* ---- 速度给定 ---- */
+#define SPEED_SET_MAX		0.45f		/* 手动速度上限（m/s） */
+#define SPEED_STEP			0.10f		/* 按键一次 ±（m/s） */
+
+/* ---- 速度环方向 ----
+ * 江协代码是 AnglePID.Target = SpeedPID.Out（+1）。
+ * 我们这台车之前实测 +1 会往一个方向跑，-1 才大致站住，所以先留 -1。 */
+#define SPEED_LOOP_DIR		-1
+
+/* ---- 环的实例（定义在 main.c） ---- */
+extern PID_t AnglePID;
+extern PID_t SpeedPID;
+extern PID_t TurnPID;
+
+extern uint8_t RunFlag;				/* 1 = 正在平衡 */
+
+/* ---- 输出量 ---- */
+extern int16_t LeftPWM, RightPWM;	/* 左右轮最终 PWM */
+extern int16_t AvePWM;				/* 平均 PWM */
+extern int16_t DifPWM;				/* 差速 PWM（转向环输出） */
+
+/* ---- 速度 ---- */
+extern float LeftSpeed, RightSpeed;	/* 转/秒 */
+extern float AveSpeed;
+extern float DifSpeed;				/* 左右速度差（转/秒） */
+extern float SpeedSet;				/* 手动速度设定（m/s） */
+extern float AngleTrim;				/* 平衡目标角 = 按 K1 标定时的 Angle */
+
+/* ---- 开机毫秒数（1ms 中断里累加） ---- */
+extern volatile uint16_t TickMs;
+
+/* ---- 启停 / 调速 ---- */
+void App_Arm(void);
+void App_Disarm(void);
+void App_SetSpeed(float mps);
+
+#endif
