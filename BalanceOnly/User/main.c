@@ -106,6 +106,7 @@ float LeftSpeed, RightSpeed;		/* 转/秒 */
 float AveSpeed;						/* 平均速度（转/秒） */
 float DifSpeed;						/* 左右速度差（转/秒） */
 float SpeedSet;						/* 手动速度设定（m/s） */
+float SpeedCmdEff = 0.0f;			/* 松手减速斜坡后的目标速度（转/秒） */
 float OdoScale = 1.0f;				/* 里程计比例校准（[K,1.05]） */
 float AngleTrim = 0.0f;				/* 平衡目标角 = 按 K1 标定时的 Angle */
 
@@ -167,6 +168,7 @@ void App_Arm(void)
 	TurnPID.Target = 0;
 	NavSpeedCmd = 0;
 	NavTurnCmd = 0;
+	SpeedCmdEff = 0;
 	SpeedSet = 0;
 	DifPWM = 0;
 	
@@ -185,6 +187,7 @@ void App_Disarm(void)
 	TurnPID.Target = 0;
 	NavSpeedCmd = 0;
 	NavTurnCmd = 0;
+	SpeedCmdEff = 0;
 	SpeedSet = 0;
 	PID_Init(&AnglePID);
 	PID_Init(&SpeedPID);
@@ -436,7 +439,21 @@ void TIM4_IRQHandler(void)
 			
 			if (RunFlag)
 			{
-				SpeedPID.Target = NavSpeedCmd;	/* 手动或导航给的速度（无斜坡，直接给） */
+				/* 松手减速斜坡：
+				 *   - 摇杆/导航给了速度 → 直接用 NavSpeedCmd（加速不拖延）
+				 *   - 命令变成 0（松手/到点/停车）→ 目标速度每 50ms 最多降 SPEED_DECEL_STEP，
+				 *     刹车倾角不会一下反得很猛，少“反方向走一段” */
+				if ((NavSpeedCmd > 0.01f) || (NavSpeedCmd < -0.01f))
+				{
+					SpeedCmdEff = NavSpeedCmd;
+				}
+				else
+				{
+					if (SpeedCmdEff >  SPEED_DECEL_STEP) { SpeedCmdEff -= SPEED_DECEL_STEP; }
+					else if (SpeedCmdEff < -SPEED_DECEL_STEP) { SpeedCmdEff += SPEED_DECEL_STEP; }
+					else { SpeedCmdEff = 0.0f; }
+				}
+				SpeedPID.Target = SpeedCmdEff;
 				SpeedPID.Actual = AveSpeed;
 				PID_Update(&SpeedPID);
 				
