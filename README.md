@@ -1,8 +1,8 @@
-﻿# 二驱平衡车 · Balance 调试版本
+﻿# 二驱平衡车 · BalanceCar 调试版本
 
 > 二驱平衡车相关代码以及原理图和PCB
 
-本仓库保存 **Balance**（只做直立平衡的极简版）的调试过程版本，以及当前最新完整工程。
+本仓库保存 **BalanceCar**的调试过程版本，以及当前最新完整工程。
 
 - 主控：STM32F103C8T6（SPL 库，Keil uVision5 / AC5）
 - 姿态：MPU6050（软件 I2C，PB12/PB13）
@@ -15,7 +15,7 @@
 ## 目录结构
 
 ```
-Balance/                  最新完整工程（V0.68），Keil 直接打开 Project.uvprojx
+BalanceCar/                  最新完整工程（V0.68），Keil 直接打开 Project.uvprojx
 ├── User/            main.c、Control.h、PID、Attitude、Navigation、Display、Telemetry
 ├── Hardware/        Motor、PWM、Encoder、Key、Serial、MPU6050、OLED、MyI2C、LED
 ├── System/          Delay、Timer（TIM4 1ms）
@@ -23,7 +23,7 @@ Balance/                  最新完整工程（V0.68），Keil 直接打开 Proj
 └── Docs/            完整工程解读.md、航点导航说明.md
 versions/                     每个调试版本一份完整工程（可单独编译）
 ├── V0.01/ … V0.68/          每版: 完整源码 + 版本说明.md
-docs（在 Balance/Docs 里）
+docs（在 BalanceCar/Docs 里）
 ```
 
 ## 版本管理
@@ -31,14 +31,14 @@ docs（在 Balance/Docs 里）
 - 版本号 **V0.01 → V0.68**，按时间顺序（每一条对应一次调试改动）
 - 每个版本在 `versions/V0.xx/` 有一份**完整工程**（含 `Project.uvprojx`），可以直接用 Keil 打开
 - 每次提交都打了对应的 **git tag**（`V0.01` … `V0.68`），可用 `git checkout V0.4x` 回到任一版本
-- 最新版在 `Balance/`
+- 最新版在 `BalanceCar/`
 - 说明：**V0.01 ~ V0.56 的代码是由补丁脚本重放重建出来的**（原逐版源码当时未保存），其中 V0.11/V0.13/V0.14/V0.15/V0.22/V0.52/V0.54/V0.56 为近似（原脚本缺失）。V0.57 之后是当时真实存档。
 
 ## 版本索引
 
 | 版本 | 内容 |
 |---|---|
-| V0.01 | 创建 Balance（只角度环） |
+| V0.01 | 创建 BalanceCar（只角度环） |
 | V0.02 | 电机方向：左轮反转 |
 | V0.03 | ARM_ANGLE 10→50 |
 | V0.04 | 目标角 = 按 K1 时的角度 |
@@ -121,7 +121,7 @@ docs（在 Balance/Docs 里）
 
 ## 快速使用
 
-1. 用 Keil5 打开 `Balance/Project.uvprojx`（目标名 `Balance`），编译、下载
+1. 用 Keil5 打开 `BalanceCar/Project.uvprojx`（目标名 `BalanceCar`），编译、下载
 2. 上电把车扶正，按 **K1** 启动（首次会标定陀螺约 1.9s，保持不动）
 3. 串口 9600：发 `[A]` 启动、`[S,0.3]` 设速度、`[G,0.3,0]` 去航点、`[Q]` 看快照
 4. 摇杆协议：`joystick,LH,LV,RH,RV`（`LV/25` 速度、`RH/50` 转向）；或 `[joystick,...]`
@@ -148,5 +148,5 @@ docs（在 Balance/Docs 里）
 | 速度 | SPEED_SET_MAX 0.45 m/s、SPEED_STEP 0.10 |
 | 滤波 | SPEED_LPF_A 0.5、编码器 3 点中值 + 变化率限幅、姿态野值限幅 300°/s、10° |
 
-详细说明看 `Balance/Docs/完整工程解读.md`（从上电、1ms 中断、三个环、PID 到串口命令，逐步讲解）
-和 `Balance/Docs/航点导航说明.md`。
+详细说明看 `BalanceCar/Docs/完整工程解读.md`（从上电、1ms 中断、三个环、PID 到串口命令，逐步讲解）
+和 `BalanceCar/Docs/航点导航说明.md`。

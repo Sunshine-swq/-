@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    stm32f10x_rcc.c
   * @author  MCD Application Team
@@ -360,7 +360,7 @@ void RCC_HSICmd(FunctionalState NewState)
 
 /**
   * @brief  Configures the PLL clock source and multiplication factor.
-  * @note   This function must be used only when the PLL is disabled.
+  * @note   This function must be used  when the PLL is disabled.
   * @param  RCC_PLLSource: specifies the PLL entry clock source.
   *   For @b STM32_Connectivity_line_devices or @b STM32_Value_line_devices, 
   *   this parameter can be one of the following values:
@@ -410,8 +410,8 @@ void RCC_PLLCmd(FunctionalState NewState)
 /**
   * @brief  Configures the PREDIV1 division factor.
   * @note 
-  *   - This function must be used only when the PLL is disabled.
-  *   - This function applies only to STM32 Connectivity line and Value line 
+  *   - This function must be used  when the PLL is disabled.
+  *   - This function applies  to STM32 Connectivity line and Value line 
   *     devices.
   * @param  RCC_PREDIV1_Source: specifies the PREDIV1 clock source.
   *   This parameter can be one of the following values:
@@ -445,8 +445,8 @@ void RCC_PREDIV1Config(uint32_t RCC_PREDIV1_Source, uint32_t RCC_PREDIV1_Div)
 /**
   * @brief  Configures the PREDIV2 division factor.
   * @note 
-  *   - This function must be used only when both PLL2 and PLL3 are disabled.
-  *   - This function applies only to STM32 Connectivity line devices.
+  *   - This function must be used  when both PLL2 and PLL3 are disabled.
+  *   - This function applies  to STM32 Connectivity line devices.
   * @param  RCC_PREDIV2_Div: specifies the PREDIV2 clock division factor.
   *   This parameter can be RCC_PREDIV2_Divx where x:[1,16]
   * @retval None
@@ -470,8 +470,8 @@ void RCC_PREDIV2Config(uint32_t RCC_PREDIV2_Div)
 /**
   * @brief  Configures the PLL2 multiplication factor.
   * @note
-  *   - This function must be used only when the PLL2 is disabled.
-  *   - This function applies only to STM32 Connectivity line devices.
+  *   - This function must be used  when the PLL2 is disabled.
+  *   - This function applies  to STM32 Connectivity line devices.
   * @param  RCC_PLL2Mul: specifies the PLL2 multiplication factor.
   *   This parameter can be RCC_PLL2Mul_x where x:{[8,14], 16, 20}
   * @retval None
@@ -498,7 +498,7 @@ void RCC_PLL2Config(uint32_t RCC_PLL2Mul)
   * @note 
   *   - The PLL2 can not be disabled if it is used indirectly as system clock
   *     (i.e. it is used as PLL clock entry that is used as System clock).
-  *   - This function applies only to STM32 Connectivity line devices.
+  *   - This function applies  to STM32 Connectivity line devices.
   * @param  NewState: new state of the PLL2. This parameter can be: ENABLE or DISABLE.
   * @retval None
   */
@@ -514,8 +514,8 @@ void RCC_PLL2Cmd(FunctionalState NewState)
 /**
   * @brief  Configures the PLL3 multiplication factor.
   * @note 
-  *   - This function must be used only when the PLL3 is disabled.
-  *   - This function applies only to STM32 Connectivity line devices.
+  *   - This function must be used  when the PLL3 is disabled.
+  *   - This function applies  to STM32 Connectivity line devices.
   * @param  RCC_PLL3Mul: specifies the PLL3 multiplication factor.
   *   This parameter can be RCC_PLL3Mul_x where x:{[8,14], 16, 20}
   * @retval None
@@ -539,7 +539,7 @@ void RCC_PLL3Config(uint32_t RCC_PLL3Mul)
 
 /**
   * @brief  Enables or disables the PLL3.
-  * @note   This function applies only to STM32 Connectivity line devices.
+  * @note   This function applies  to STM32 Connectivity line devices.
   * @param  NewState: new state of the PLL3. This parameter can be: ENABLE or DISABLE.
   * @retval None
   */
@@ -735,7 +735,7 @@ void RCC_USBCLKConfig(uint32_t RCC_USBCLKSource)
 #else
 /**
   * @brief  Configures the USB OTG FS clock (OTGFSCLK).
-  *   This function applies only to STM32 Connectivity line devices.
+  *   This function applies  to STM32 Connectivity line devices.
   * @param  RCC_OTGFSCLKSource: specifies the USB OTG FS clock source.
   *   This clock is derived from the PLL output.
   *   This parameter can be one of the following values:
@@ -782,7 +782,7 @@ void RCC_ADCCLKConfig(uint32_t RCC_PCLK2)
   * @brief  Configures the I2S2 clock source(I2S2CLK).
   * @note
   *   - This function must be called before enabling I2S2 APB clock.
-  *   - This function applies only to STM32 Connectivity line devices.
+  *   - This function applies  to STM32 Connectivity line devices.
   * @param  RCC_I2S2CLKSource: specifies the I2S2 clock source.
   *   This parameter can be one of the following values:
   *     @arg RCC_I2S2CLKSource_SYSCLK: system clock selected as I2S2 clock entry
@@ -801,7 +801,7 @@ void RCC_I2S2CLKConfig(uint32_t RCC_I2S2CLKSource)
   * @brief  Configures the I2S3 clock source(I2S2CLK).
   * @note
   *   - This function must be called before enabling I2S3 APB clock.
-  *   - This function applies only to STM32 Connectivity line devices.
+  *   - This function applies  to STM32 Connectivity line devices.
   * @param  RCC_I2S3CLKSource: specifies the I2S3 clock source.
   *   This parameter can be one of the following values:
   *     @arg RCC_I2S3CLKSource_SYSCLK: system clock selected as I2S3 clock entry
@@ -886,7 +886,7 @@ void RCC_RTCCLKConfig(uint32_t RCC_RTCCLKSource)
 
 /**
   * @brief  Enables or disables the RTC clock.
-  * @note   This function must be used only after the RTC clock was selected using the RCC_RTCCLKConfig function.
+  * @note   This function must be used  after the RTC clock was selected using the RCC_RTCCLKConfig function.
   * @param  NewState: new state of the RTC clock. This parameter can be: ENABLE or DISABLE.
   * @retval None
   */
@@ -1056,7 +1056,7 @@ void RCC_GetClocksFreq(RCC_ClocksTypeDef* RCC_Clocks)
   *     @arg RCC_AHBPeriph_FSMC
   *     @arg RCC_AHBPeriph_SDIO
   *   
-  * @note SRAM and FLITF clock can be disabled only during sleep mode.
+  * @note SRAM and FLITF clock can be disabled  during sleep mode.
   * @param  NewState: new state of the specified peripheral clock.
   *   This parameter can be: ENABLE or DISABLE.
   * @retval None
@@ -1141,7 +1141,7 @@ void RCC_APB1PeriphClockCmd(uint32_t RCC_APB1Periph, FunctionalState NewState)
 #ifdef STM32F10X_CL
 /**
   * @brief  Forces or releases AHB peripheral reset.
-  * @note   This function applies only to STM32 Connectivity line devices.
+  * @note   This function applies  to STM32 Connectivity line devices.
   * @param  RCC_AHBPeriph: specifies the AHB peripheral to reset.
   *   This parameter can be any combination of the following values:
   *     @arg RCC_AHBPeriph_OTG_FS 

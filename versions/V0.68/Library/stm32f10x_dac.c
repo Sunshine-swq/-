@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    stm32f10x_dac.c
   * @author  MCD Application Team
@@ -449,7 +449,7 @@ uint16_t DAC_GetDataOutputValue(uint32_t DAC_Channel)
   *     @arg DAC_Channel_1: DAC Channel1 selected
   *     @arg DAC_Channel_2: DAC Channel2 selected
   * @param  DAC_FLAG: specifies the flag to check. 
-  *   This parameter can be only of the following value:
+  *   This parameter can be  of the following value:
   *     @arg DAC_FLAG_DMAUDR: DMA underrun flag                                                 
   * @retval The new state of DAC_FLAG (SET or RESET).
   */

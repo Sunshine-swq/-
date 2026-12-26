@@ -14,7 +14,7 @@
 #include "Control.h"
 
 /*==============================================================================
- *  Balance + 速度环
+ *  BalanceCar + 速度环
  *
  *  在“只做直立平衡”的版本上把速度环加回来：
  *    - 角度环（10ms）+ 速度环（50ms）
@@ -28,7 +28,7 @@
  *  速度目标 SpeedSet（m/s）：K2/K3 按键或串口 [S,0.3] 改，默认 0（站住不走）。
  *============================================================================*/
 
-/* 角度环：5 / 0.1 / 5（OnlyBalance 里调过的那组） */
+/* 角度环：5 / 0.1 / 5（OnlyBalanceCar 里调过的那组） */
 PID_t AnglePID = {
 	.Kp = 5,
 	.Ki = 0.1,
@@ -159,7 +159,7 @@ int main(void)
 	
 	/* 开机提示（等用户把车扶正） */
 	OLED_Clear();
-	OLED_Printf(0, 0,  OLED_6X8, "Balance+Spd");
+	OLED_Printf(0, 0,  OLED_6X8, "BalanceCar+Spd");
 	OLED_Printf(0, 16, OLED_6X8, "Angle %6.2f", Angle);
 	OLED_Printf(0, 32, OLED_6X8, "Hold upright");
 	OLED_Printf(0, 40, OLED_6X8, "K1 calib & run");

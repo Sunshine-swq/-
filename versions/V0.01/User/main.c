@@ -13,7 +13,7 @@
 #include "Control.h"
 
 /*==============================================================================
- *  Balance —— 只做直立平衡的极简版
+ *  BalanceCar
  *
  *  只保留“站着别倒”这一件事：
  *    - 只有角度环（PD），没有速度环 / 转向环 / 导航 / 摇杆
@@ -112,7 +112,7 @@ int main(void)
 	
 	/* 开机提示（等用户把车扶正） */
 	OLED_Clear();
-	OLED_Printf(0, 0,  OLED_6X8, "Balance ready");
+	OLED_Printf(0, 0,  OLED_6X8, "BalanceCar ready");
 	OLED_Printf(0, 16, OLED_6X8, "Angle %6.2f", Angle);
 	OLED_Printf(0, 32, OLED_6X8, "Hold upright");
 	OLED_Printf(0, 40, OLED_6X8, "K1 calib & run");

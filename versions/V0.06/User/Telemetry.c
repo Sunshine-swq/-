@@ -19,7 +19,7 @@ static uint16_t TelemetryTime;
 void Telemetry_Init(void)
 {
 	TelemetryTime = 0;
-	BlueSerial_Printf("\r\nBalance ready\r\n");
+	BlueSerial_Printf("\r\nBalanceCar ready\r\n");
 	BlueSerial_Printf("K1: run/stop   K1 long: recal next start   K4: stop\r\n");
 }
 

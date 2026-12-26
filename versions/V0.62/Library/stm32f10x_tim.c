@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    stm32f10x_tim.c
   * @author  MCD Application Team
@@ -859,12 +859,12 @@ void TIM_CtrlPWMOutputs(TIM_TypeDef* TIMx, FunctionalState NewState)
   *     @arg TIM_IT_Trigger: TIM Trigger Interrupt source
   *     @arg TIM_IT_Break: TIM Break Interrupt source
   * @note 
-  *   - TIM6 and TIM7 can only generate an update interrupt.
-  *   - TIM9, TIM12 and TIM15 can have only TIM_IT_Update, TIM_IT_CC1,
+  *   - TIM6 and TIM7 can  generate an update interrupt.
+  *   - TIM9, TIM12 and TIM15 can have  TIM_IT_Update, TIM_IT_CC1,
   *      TIM_IT_CC2 or TIM_IT_Trigger. 
   *   - TIM10, TIM11, TIM13, TIM14, TIM16 and TIM17 can have TIM_IT_Update or TIM_IT_CC1.   
-  *   - TIM_IT_Break is used only with TIM1, TIM8 and TIM15. 
-  *   - TIM_IT_COM is used only with TIM1, TIM8, TIM15, TIM16 and TIM17.    
+  *   - TIM_IT_Break is used  with TIM1, TIM8 and TIM15. 
+  *   - TIM_IT_COM is used  with TIM1, TIM8, TIM15, TIM16 and TIM17.    
   * @param  NewState: new state of the TIM interrupts.
   *   This parameter can be: ENABLE or DISABLE.
   * @retval None
@@ -902,8 +902,8 @@ void TIM_ITConfig(TIM_TypeDef* TIMx, uint16_t TIM_IT, FunctionalState NewState)
   *     @arg TIM_EventSource_Trigger: Timer Trigger Event source
   *     @arg TIM_EventSource_Break: Timer Break event source
   * @note 
-  *   - TIM6 and TIM7 can only generate an update event. 
-  *   - TIM_EventSource_COM and TIM_EventSource_Break are used only with TIM1 and TIM8.      
+  *   - TIM6 and TIM7 can  generate an update event. 
+  *   - TIM_EventSource_COM and TIM_EventSource_Break are used  with TIM1 and TIM8.      
   * @retval None
   */
 void TIM_GenerateEvent(TIM_TypeDef* TIMx, uint16_t TIM_EventSource)
@@ -2545,12 +2545,12 @@ uint16_t TIM_GetPrescaler(TIM_TypeDef* TIMx)
   *     @arg TIM_FLAG_CC3OF: TIM Capture Compare 3 overcapture Flag
   *     @arg TIM_FLAG_CC4OF: TIM Capture Compare 4 overcapture Flag
   * @note
-  *   - TIM6 and TIM7 can have only one update flag. 
-  *   - TIM9, TIM12 and TIM15 can have only TIM_FLAG_Update, TIM_FLAG_CC1,
+  *   - TIM6 and TIM7 can have  one update flag. 
+  *   - TIM9, TIM12 and TIM15 can have  TIM_FLAG_Update, TIM_FLAG_CC1,
   *      TIM_FLAG_CC2 or TIM_FLAG_Trigger. 
   *   - TIM10, TIM11, TIM13, TIM14, TIM16 and TIM17 can have TIM_FLAG_Update or TIM_FLAG_CC1.   
-  *   - TIM_FLAG_Break is used only with TIM1, TIM8 and TIM15. 
-  *   - TIM_FLAG_COM is used only with TIM1, TIM8, TIM15, TIM16 and TIM17.    
+  *   - TIM_FLAG_Break is used  with TIM1, TIM8 and TIM15. 
+  *   - TIM_FLAG_COM is used  with TIM1, TIM8, TIM15, TIM16 and TIM17.    
   * @retval The new state of TIM_FLAG (SET or RESET).
   */
 FlagStatus TIM_GetFlagStatus(TIM_TypeDef* TIMx, uint16_t TIM_FLAG)
@@ -2589,12 +2589,12 @@ FlagStatus TIM_GetFlagStatus(TIM_TypeDef* TIMx, uint16_t TIM_FLAG)
   *     @arg TIM_FLAG_CC3OF: TIM Capture Compare 3 overcapture Flag
   *     @arg TIM_FLAG_CC4OF: TIM Capture Compare 4 overcapture Flag
   * @note
-  *   - TIM6 and TIM7 can have only one update flag. 
-  *   - TIM9, TIM12 and TIM15 can have only TIM_FLAG_Update, TIM_FLAG_CC1,
+  *   - TIM6 and TIM7 can have  one update flag. 
+  *   - TIM9, TIM12 and TIM15 can have  TIM_FLAG_Update, TIM_FLAG_CC1,
   *      TIM_FLAG_CC2 or TIM_FLAG_Trigger. 
   *   - TIM10, TIM11, TIM13, TIM14, TIM16 and TIM17 can have TIM_FLAG_Update or TIM_FLAG_CC1.   
-  *   - TIM_FLAG_Break is used only with TIM1, TIM8 and TIM15. 
-  *   - TIM_FLAG_COM is used only with TIM1, TIM8, TIM15, TIM16 and TIM17.   
+  *   - TIM_FLAG_Break is used  with TIM1, TIM8 and TIM15. 
+  *   - TIM_FLAG_COM is used  with TIM1, TIM8, TIM15, TIM16 and TIM17.   
   * @retval None
   */
 void TIM_ClearFlag(TIM_TypeDef* TIMx, uint16_t TIM_FLAG)
@@ -2621,12 +2621,12 @@ void TIM_ClearFlag(TIM_TypeDef* TIMx, uint16_t TIM_FLAG)
   *     @arg TIM_IT_Trigger: TIM Trigger Interrupt source
   *     @arg TIM_IT_Break: TIM Break Interrupt source
   * @note
-  *   - TIM6 and TIM7 can generate only an update interrupt.
-  *   - TIM9, TIM12 and TIM15 can have only TIM_IT_Update, TIM_IT_CC1,
+  *   - TIM6 and TIM7 can generate  an update interrupt.
+  *   - TIM9, TIM12 and TIM15 can have  TIM_IT_Update, TIM_IT_CC1,
   *      TIM_IT_CC2 or TIM_IT_Trigger. 
   *   - TIM10, TIM11, TIM13, TIM14, TIM16 and TIM17 can have TIM_IT_Update or TIM_IT_CC1.   
-  *   - TIM_IT_Break is used only with TIM1, TIM8 and TIM15. 
-  *   - TIM_IT_COM is used only with TIM1, TIM8, TIM15, TIM16 and TIM17.  
+  *   - TIM_IT_Break is used  with TIM1, TIM8 and TIM15. 
+  *   - TIM_IT_COM is used  with TIM1, TIM8, TIM15, TIM16 and TIM17.  
   * @retval The new state of the TIM_IT(SET or RESET).
   */
 ITStatus TIM_GetITStatus(TIM_TypeDef* TIMx, uint16_t TIM_IT)
@@ -2665,12 +2665,12 @@ ITStatus TIM_GetITStatus(TIM_TypeDef* TIMx, uint16_t TIM_IT)
   *     @arg TIM_IT_Trigger: TIM Trigger Interrupt source
   *     @arg TIM_IT_Break: TIM Break Interrupt source
   * @note
-  *   - TIM6 and TIM7 can generate only an update interrupt.
-  *   - TIM9, TIM12 and TIM15 can have only TIM_IT_Update, TIM_IT_CC1,
+  *   - TIM6 and TIM7 can generate  an update interrupt.
+  *   - TIM9, TIM12 and TIM15 can have  TIM_IT_Update, TIM_IT_CC1,
   *      TIM_IT_CC2 or TIM_IT_Trigger. 
   *   - TIM10, TIM11, TIM13, TIM14, TIM16 and TIM17 can have TIM_IT_Update or TIM_IT_CC1.   
-  *   - TIM_IT_Break is used only with TIM1, TIM8 and TIM15. 
-  *   - TIM_IT_COM is used only with TIM1, TIM8, TIM15, TIM16 and TIM17.    
+  *   - TIM_IT_Break is used  with TIM1, TIM8 and TIM15. 
+  *   - TIM_IT_COM is used  with TIM1, TIM8, TIM15, TIM16 and TIM17.    
   * @retval None
   */
 void TIM_ClearITPendingBit(TIM_TypeDef* TIMx, uint16_t TIM_IT)

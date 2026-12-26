@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    stm32f10x_spi.c
   * @author  MCD Application Team
@@ -736,12 +736,12 @@ void SPI_BiDirectionalLineConfig(SPI_TypeDef* SPIx, uint16_t SPI_Direction)
   assert_param(IS_SPI_DIRECTION(SPI_Direction));
   if (SPI_Direction == SPI_Direction_Tx)
   {
-    /* Set the Tx only mode */
+    /* Set the Tx  mode */
     SPIx->CR1 |= SPI_Direction_Tx;
   }
   else
   {
-    /* Set the Rx only mode */
+    /* Set the Rx  mode */
     SPIx->CR1 &= SPI_Direction_Rx;
   }
 }
@@ -789,7 +789,7 @@ FlagStatus SPI_I2S_GetFlagStatus(SPI_TypeDef* SPIx, uint16_t SPI_I2S_FLAG)
   * @param  SPIx: where x can be
   *   - 1, 2 or 3 in SPI mode 
   * @param  SPI_I2S_FLAG: specifies the SPI flag to clear. 
-  *   This function clears only CRCERR flag.
+  *   This function clears  CRCERR flag.
   * @note
   *   - OVR (OverRun error) flag is cleared by software sequence: a read 
   *     operation to SPI_DR register (SPI_I2S_ReceiveData()) followed by a read 
@@ -867,7 +867,7 @@ ITStatus SPI_I2S_GetITStatus(SPI_TypeDef* SPIx, uint8_t SPI_I2S_IT)
   * @param  SPIx: where x can be
   *   - 1, 2 or 3 in SPI mode 
   * @param  SPI_I2S_IT: specifies the SPI interrupt pending bit to clear.
-  *   This function clears only CRCERR interrupt pending bit.   
+  *   This function clears  CRCERR interrupt pending bit.   
   * @note
   *   - OVR (OverRun Error) interrupt pending bit is cleared by software 
   *     sequence: a read operation to SPI_DR register (SPI_I2S_ReceiveData()) 

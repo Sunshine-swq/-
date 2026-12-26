@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    system_stm32f10x.c
   * @author  MCD Application Team
@@ -205,7 +205,7 @@ static void SetSysClock(void);
   * @brief  Setup the microcontroller system
   *         Initialize the Embedded Flash Interface, the PLL and update the 
   *         SystemCoreClock variable.
-  * @note   This function should be used only after reset.
+  * @note   This function should be used  after reset.
   * @param  None
   * @retval None
   */
@@ -493,7 +493,7 @@ void SystemInit_ExtMemCtl(void)
 /**
   * @brief  Selects HSE as System clock source and configure HCLK, PCLK2
   *         and PCLK1 prescalers.
-  * @note   This function should be used only after reset.
+  * @note   This function should be used  after reset.
   * @param  None
   * @retval None
   */
@@ -572,7 +572,7 @@ static void SetSysClockToHSE(void)
 /**
   * @brief  Sets System clock frequency to 24MHz and configure HCLK, PCLK2 
   *         and PCLK1 prescalers.
-  * @note   This function should be used only after reset.
+  * @note   This function should be used  after reset.
   * @param  None
   * @retval None
   */
@@ -676,7 +676,7 @@ static void SetSysClockTo24(void)
 /**
   * @brief  Sets System clock frequency to 36MHz and configure HCLK, PCLK2 
   *         and PCLK1 prescalers. 
-  * @note   This function should be used only after reset.
+  * @note   This function should be used  after reset.
   * @param  None
   * @retval None
   */
@@ -777,7 +777,7 @@ static void SetSysClockTo36(void)
 /**
   * @brief  Sets System clock frequency to 48MHz and configure HCLK, PCLK2 
   *         and PCLK1 prescalers. 
-  * @note   This function should be used only after reset.
+  * @note   This function should be used  after reset.
   * @param  None
   * @retval None
   */
@@ -878,7 +878,7 @@ static void SetSysClockTo48(void)
 /**
   * @brief  Sets System clock frequency to 56MHz and configure HCLK, PCLK2 
   *         and PCLK1 prescalers. 
-  * @note   This function should be used only after reset.
+  * @note   This function should be used  after reset.
   * @param  None
   * @retval None
   */
@@ -980,7 +980,7 @@ static void SetSysClockTo56(void)
 /**
   * @brief  Sets System clock frequency to 72MHz and configure HCLK, PCLK2 
   *         and PCLK1 prescalers. 
-  * @note   This function should be used only after reset.
+  * @note   This function should be used  after reset.
   * @param  None
   * @retval None
   */

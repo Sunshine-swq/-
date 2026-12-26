@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    stm32f10x_dma.c
   * @author  MCD Application Team
@@ -347,7 +347,7 @@ void DMA_ITConfig(DMA_Channel_TypeDef* DMAy_Channelx, uint32_t DMA_IT, Functiona
   *         x can be 1 to 7 for DMA1 and 1 to 5 for DMA2 to select the DMA Channel.
   * @param  DataNumber: The number of data units in the current DMAy Channelx
   *         transfer.   
-  * @note   This function can only be used when the DMAy_Channelx is disabled.                 
+  * @note   This function can  be used when the DMAy_Channelx is disabled.                 
   * @retval None.
   */
 void DMA_SetCurrDataCounter(DMA_Channel_TypeDef* DMAy_Channelx, uint16_t DataNumber)

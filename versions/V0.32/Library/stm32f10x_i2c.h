@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    stm32f10x_i2c.h
   * @author  MCD Application Team
@@ -403,7 +403,7 @@ typedef struct
   * condition on the bus (if the acknowledge feature is enabled through function 
   * I2C_AcknowledgeConfig()) and the events listed above are set :
   *  
-  * 1) In normal case (only one address managed by the slave), when the address 
+  * 1) In normal case ( one address managed by the slave), when the address 
   *   sent by the master matches the own address of the peripheral (configured by 
   *   I2C_OwnAddress1 field) the I2C_EVENT_SLAVE_XXX_ADDRESS_MATCHED event is set 
   *   (where XXX could be TRANSMITTER or RECEIVER).
@@ -617,7 +617,7 @@ void I2C_FastModeDutyCycleConfig(I2C_TypeDef* I2Cx, uint16_t I2C_DutyCycle);
  *     - Limitations:
  *       - User may need to define his own events.
  *       - Same remark concerning the error management is applicable for this 
- *         function if user decides to check only regular communication flags (and 
+ *         function if user decides to check  regular communication flags (and 
  *         ignores error flags).
  *     
  *
@@ -626,7 +626,7 @@ void I2C_FastModeDutyCycleConfig(I2C_TypeDef* I2Cx, uint16_t I2C_DutyCycle);
  *     one single flag (ie. I2C_FLAG_RXNE ...). 
  *     - When to use:
  *        - This function could be used for specific applications or in debug phase.
- *        - It is suitable when only one flag checking is needed (most I2C events 
+ *        - It is suitable when  one flag checking is needed (most I2C events 
  *          are monitored through multiple flags).
  *     - Limitations: 
  *        - When calling this function, the Status register is accessed. Some flags are

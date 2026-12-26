@@ -22,7 +22,7 @@
   </DaveTm>
 
   <Target>
-    <TargetName>Balance</TargetName>
+    <TargetName>BalanceCar</TargetName>
     <ToolsetNumber>0x4</ToolsetNumber>
     <ToolsetName>ARM-ADS</ToolsetName>
     <TargetOption>

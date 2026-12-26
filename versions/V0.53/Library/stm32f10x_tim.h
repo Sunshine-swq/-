@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    stm32f10x_tim.h
   * @author  MCD Application Team
@@ -70,7 +70,7 @@ typedef struct
                                           - the number of PWM periods in edge-aligned mode
                                           - the number of half PWM period in center-aligned mode
                                        This parameter must be a number between 0x00 and 0xFF. 
-                                       @note This parameter is valid only for TIM1 and TIM8. */
+                                       @note This parameter is valid  for TIM1 and TIM8. */
 } TIM_TimeBaseInitTypeDef;       
 
 /** 
@@ -87,7 +87,7 @@ typedef struct
 
   uint16_t TIM_OutputNState;  /*!< Specifies the TIM complementary Output Compare state.
                                    This parameter can be a value of @ref TIM_Output_Compare_N_state
-                                   @note This parameter is valid only for TIM1 and TIM8. */
+                                   @note This parameter is valid  for TIM1 and TIM8. */
 
   uint16_t TIM_Pulse;         /*!< Specifies the pulse value to be loaded into the Capture Compare Register. 
                                    This parameter can be a number between 0x0000 and 0xFFFF */
@@ -97,15 +97,15 @@ typedef struct
 
   uint16_t TIM_OCNPolarity;   /*!< Specifies the complementary output polarity.
                                    This parameter can be a value of @ref TIM_Output_Compare_N_Polarity
-                                   @note This parameter is valid only for TIM1 and TIM8. */
+                                   @note This parameter is valid  for TIM1 and TIM8. */
 
   uint16_t TIM_OCIdleState;   /*!< Specifies the TIM Output Compare pin state during Idle state.
                                    This parameter can be a value of @ref TIM_Output_Compare_Idle_State
-                                   @note This parameter is valid only for TIM1 and TIM8. */
+                                   @note This parameter is valid  for TIM1 and TIM8. */
 
   uint16_t TIM_OCNIdleState;  /*!< Specifies the TIM Output Compare pin state during Idle state.
                                    This parameter can be a value of @ref TIM_Output_Compare_N_Idle_State
-                                   @note This parameter is valid only for TIM1 and TIM8. */
+                                   @note This parameter is valid  for TIM1 and TIM8. */
 } TIM_OCInitTypeDef;
 
 /** 
@@ -133,7 +133,7 @@ typedef struct
 
 /** 
   * @brief  BDTR structure definition 
-  * @note   This structure is used only with TIM1 and TIM8.    
+  * @note   This structure is used  with TIM1 and TIM8.    
   */
 
 typedef struct

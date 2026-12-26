@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    stm32f10x_fsmc.h
   * @author  MCD Application Team
@@ -67,7 +67,7 @@ typedef struct
   uint32_t FSMC_BusTurnAroundDuration;  /*!< Defines the number of HCLK cycles to configure
                                              the duration of the bus turnaround.
                                              This parameter can be a value between 0 and 0xF.
-                                             @note: It is only used for multiplexed NOR Flash memories. */
+                                             @note: It is  used for multiplexed NOR Flash memories. */
 
   uint32_t FSMC_CLKDivision;            /*!< Defines the period of CLK clock output signal, expressed in number of HCLK cycles.
                                              This parameter can be a value between 1 and 0xF.
@@ -106,24 +106,24 @@ typedef struct
                                           This parameter can be a value of @ref FSMC_Data_Width */
 
   uint32_t FSMC_BurstAccessMode;     /*!< Enables or disables the burst access mode for Flash memory,
-                                          valid only with synchronous burst Flash memories.
+                                          valid  with synchronous burst Flash memories.
                                           This parameter can be a value of @ref FSMC_Burst_Access_Mode */
                                        
   uint32_t FSMC_AsynchronousWait;     /*!< Enables or disables wait signal during asynchronous transfers,
-                                          valid only with asynchronous Flash memories.
+                                          valid  with asynchronous Flash memories.
                                           This parameter can be a value of @ref FSMC_AsynchronousWait */
 
-  uint32_t FSMC_WaitSignalPolarity;  /*!< Specifies the wait signal polarity, valid only when accessing
+  uint32_t FSMC_WaitSignalPolarity;  /*!< Specifies the wait signal polarity, valid  when accessing
                                           the Flash memory in burst mode.
                                           This parameter can be a value of @ref FSMC_Wait_Signal_Polarity */
 
   uint32_t FSMC_WrapMode;            /*!< Enables or disables the Wrapped burst access mode for Flash
-                                          memory, valid only when accessing Flash memories in burst mode.
+                                          memory, valid  when accessing Flash memories in burst mode.
                                           This parameter can be a value of @ref FSMC_Wrap_Mode */
 
   uint32_t FSMC_WaitSignalActive;    /*!< Specifies if the wait signal is asserted by the memory one
                                           clock cycle before the wait state or during the wait state,
-                                          valid only when accessing memories in burst mode. 
+                                          valid  when accessing memories in burst mode. 
                                           This parameter can be a value of @ref FSMC_Wait_Timing */
 
   uint32_t FSMC_WriteOperation;      /*!< Enables or disables the write operation in the selected bank by the FSMC. 
