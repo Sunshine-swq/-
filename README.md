@@ -2,7 +2,7 @@
 
 > 二驱平衡车相关代码以及原理图和PCB
 
-本仓库保存 **BalanceCar**的调试过程版本，以及当前最新完整工程。
+本仓库保存 **BalanceCar** 的调试过程版本，以及当前最新完整工程。
 
 - 主控：STM32F103C8T6（SPL 库，Keil uVision5 / AC5）
 - 姿态：MPU6050（软件 I2C，PB12/PB13）
