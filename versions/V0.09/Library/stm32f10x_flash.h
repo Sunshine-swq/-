@@ -1,4 +1,4 @@
-﻿/**
+/**
   ******************************************************************************
   * @file    stm32f10x_flash.h
   * @author  MCD Application Team
@@ -397,7 +397,7 @@ FLASH_Status FLASH_GetBank1Status(void);
 FLASH_Status FLASH_WaitForLastBank1Operation(uint32_t Timeout);
 
 #ifdef STM32F10X_XL
-/*---- New Functions used  with STM32F10x_XL density devices -----*/
+/*---- New Functions used only with STM32F10x_XL density devices -----*/
 void FLASH_UnlockBank2(void);
 void FLASH_LockBank2(void);
 FLASH_Status FLASH_EraseAllBank2Pages(void);

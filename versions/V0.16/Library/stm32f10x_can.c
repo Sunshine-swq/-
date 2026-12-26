@@ -1,4 +1,4 @@
-﻿/**
+/**
   ******************************************************************************
   * @file    stm32f10x_can.c
   * @author  MCD Application Team
@@ -421,7 +421,7 @@ void CAN_StructInit(CAN_InitTypeDef* CAN_InitStruct)
 
 /**
   * @brief  Select the start bank filter for slave CAN.
-  * @note   This function applies  to STM32 Connectivity line devices.
+  * @note   This function applies only to STM32 Connectivity line devices.
   * @param  CAN_BankNumber: Select the start slave bank filter from 1..27.
   * @retval None.
   */

@@ -1,4 +1,4 @@
-﻿/**
+/**
   ******************************************************************************
   * @file    stm32f10x_rtc.c
   * @author  MCD Application Team
@@ -263,7 +263,7 @@ FlagStatus RTC_GetFlagStatus(uint16_t RTC_FLAG)
   * @brief  Clears the RTC's pending flags.
   * @param  RTC_FLAG: specifies the flag to clear.
   *   This parameter can be any combination of the following values:
-  *     @arg RTC_FLAG_RSF: Registers Synchronized flag. This flag is cleared  after
+  *     @arg RTC_FLAG_RSF: Registers Synchronized flag. This flag is cleared only after
   *                        an APB reset or an APB Clock stop.
   *     @arg RTC_FLAG_OW: Overflow flag
   *     @arg RTC_FLAG_ALR: Alarm flag

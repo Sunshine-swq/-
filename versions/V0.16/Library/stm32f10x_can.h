@@ -1,4 +1,4 @@
-﻿/**
+/**
   ******************************************************************************
   * @file    stm32f10x_can.h
   * @author  MCD Application Team
@@ -501,7 +501,7 @@ typedef struct
   */
 /* If the flag is 0x3XXXXXXX, it means that it can be used with CAN_GetFlagStatus()
    and CAN_ClearFlag() functions. */
-/* If the flag is 0x1XXXXXXX, it means that it can  be used with CAN_GetFlagStatus() function.  */
+/* If the flag is 0x1XXXXXXX, it means that it can only be used with CAN_GetFlagStatus() function.  */
 
 /* Transmit Flags */
 #define CAN_FLAG_RQCP0             ((uint32_t)0x38000001) /*!< Request MailBox0 Flag */
@@ -574,7 +574,7 @@ typedef struct
 #define CAN_IT_LEC                  ((uint32_t)0x00000800) /*!< Last error code Interrupt*/
 #define CAN_IT_ERR                  ((uint32_t)0x00008000) /*!< Error Interrupt*/
 
-/* Flags named as Interrupts : kept  for FW compatibility */
+/* Flags named as Interrupts : kept only for FW compatibility */
 #define CAN_IT_RQCP0   CAN_IT_TME
 #define CAN_IT_RQCP1   CAN_IT_TME
 #define CAN_IT_RQCP2   CAN_IT_TME
