@@ -138,14 +138,18 @@ void App_Arm(void)
 			OLED_Update();
 			return;
 		}
+		
+		/* 目标平衡角只在（重新）标定时记一次，和陀螺零偏一起“固定”下来。
+		 * 之后按 K1 只启停，不再改 AngleTrim —— 不用每次都把车扶得笔直。
+		 * 想改就长按 K1（清 CalibDone）→ 下次按 K1 重新标定并更新它。 */
+		AngleTrim = Angle;
 	}
 	
 	PID_Init(&AnglePID);
 	PID_Init(&SpeedPID);
 	PID_Init(&TurnPID);
 	
-	/* 目标角零点 = 按 K1 时的角度（摇杆给的只是它上面的一个偏移） */
-	AngleTrim = Angle;
+	/* 目标角 = 上次标定时定下的 AngleTrim（之后 K1 启停不再改它） */
 	AnglePID.Target = AngleTrim;
 	
 	/* 重要：PID_Init 把 Actual1 清 0；如果 Angle 本身不是 0（板子装歪时有零点偏移），
