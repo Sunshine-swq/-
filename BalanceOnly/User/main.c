@@ -84,6 +84,8 @@ PID_t TurnPID = {
 	
 	.ErrorIntMax = 20,
 	.ErrorIntMin = -20,
+	
+	.ErrorIntSep = TURN_INT_SEP,
 };
 
 /*==============================================================================
