@@ -54,7 +54,7 @@ PID_t TurnPID  = { .Kp=4, .Ki=3, .Kd=0, ... };
 | K3 | 减速 −0.10 m/s | — |
 | K4 | 忽略（防误触） | 停止（长按 ≥1s） |
 
-每 100ms 会向上位机发一帧 `[plot,Angle,Target]`（默认江协方括号；`[F,1]` 切 `plot:Angle,Target`）。
+每 100ms 会向上位机发一帧 `[plot,Angle,Target,AngleAcc,AngleGro,GyroY]`（默认江协方括号；`[F,1]` 切 `plot:Angle,Target,AngleAcc,AngleGro,GyroY`）。
 只在 `RunFlag=1`（RUN）时才发这两类数据。
 
 每 500ms 还会自动发一帧状态 `[st,Ang=..,Trim=..,Tgt=..,AO=..,PWM=L/R,LSp=..,RSp=..,SpT=..,SpO=..,TuO=..,Run=..]`。

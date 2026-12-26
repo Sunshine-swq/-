@@ -1,4 +1,4 @@
-#include "stm32f10x.h"                  // Device header
+﻿#include "stm32f10x.h"                  // Device header
 #include <string.h>
 #include <stdlib.h>
 #include "Serial.h"
@@ -11,8 +11,8 @@
   * 上位机通信（蓝牙 / USB-TTL，USART3，PB10/PB11，9600）
   *
   * 【发出去】每 100ms 一帧波形，格式可切换：
-  *     1 = VOFA+ FireWater ： plot:Angle,AngleAcc,AngleGro,AngleOut\r\n
-  *     0 = 江协科技（江科大）方括号： [plot,Angle,AngleAcc,AngleGro,AngleOut]\r\n
+  *     1 = VOFA+ FireWater ： plot:Angle,AngleTarget,AngleAcc,AngleGro,GyroY\r\n
+  *     0 = 江协科技（江科大）方括号： [plot,Angle,AngleTarget,AngleAcc,AngleGro,GyroY]\r\n
   *
   * 【收进来】用江协串口助手发命令（方括号包起来，不需要换行）：
   *     [AP,5.0]        改角度环 Kp
@@ -344,11 +344,11 @@ void Telemetry_Update(void)
 	 * （默认江协方括号格式；[F,1] 切 FireWater） */
 	if (TelemFireWater)
 	{
-		BlueSerial_Printf("plot:%.2f,%.2f\r\n", Angle, AnglePID.Target);
+		BlueSerial_Printf("plot:%.2f,%.2f,%.2f,%.2f,%.2f\r\n", Angle, AnglePID.Target, AngleAcc, AngleGro, GyroY);
 	}
 	else
 	{
-		BlueSerial_Printf("[plot,%.2f,%.2f]\r\n", Angle, AnglePID.Target);
+		BlueSerial_Printf("[plot,%.2f,%.2f,%.2f,%.2f,%.2f]\r\n", Angle, AnglePID.Target, AngleAcc, AngleGro, GyroY);
 	}
 	
 	/* 每 500ms 的状态快照：只有 TelemEnable=1 才发（默认关） */

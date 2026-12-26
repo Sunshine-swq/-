@@ -112,6 +112,7 @@ docs（在 BalanceOnly/Docs 里）
 | V0.72 | AngleTrim 只在标定时记一次 |
 | V0.73 | 松手减速斜坡 |
 | V0.74 | 减速斜坡调短 |
+| V0.75 | plot 帧加 Acc/Gro/GyroY |
 
 ## 快速使用
 
