@@ -445,11 +445,13 @@ void TIM4_IRQHandler(void)
 				/* 空闲时积分慢衰减：目标=0 且误差很小 → 把残留的积分偏置慢慢放掉。
 				 * 不然静止时 SpOut / TuOut 会一直不为 0（车慢慢溜、慢慢转）。 */
 				if ((NavSpeedCmd > -0.01f) && (NavSpeedCmd < 0.01f) &&
+				    (NavTurnCmd  > -0.01f) && (NavTurnCmd  < 0.01f) &&
 				    (SpeedPID.Error0 > -0.30f) && (SpeedPID.Error0 < 0.30f))
 				{
 					SpeedPID.ErrorInt *= 0.97f;
 				}
-				if ((NavTurnCmd > -0.01f) && (NavTurnCmd < 0.01f) &&
+				if ((NavTurnCmd  > -0.01f) && (NavTurnCmd  < 0.01f) &&
+				    (NavSpeedCmd > -0.01f) && (NavSpeedCmd < 0.01f) &&
 				    (TurnPID.Error0 > -0.30f) && (TurnPID.Error0 < 0.30f))
 				{
 					TurnPID.ErrorInt *= 0.97f;
