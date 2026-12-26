@@ -119,10 +119,12 @@ void Navigation_Reset(void)
 	YawEnc  = 0;
 	Attitude_ResetYaw();
 	
-	if ((NavState != NAV_GOTO) && (NavState != NAV_ALIGN))
-	{
-		NavState = NAV_MANUAL;
-	}
+	/* 无条件回到手动：以前只有非 GOTO/ALIGN 才清，倒地时如果正在导航，
+	 * 重新按 K1 后 NavState 还是 GOTO，车会继续往旧目标走（“一直往一个方向走”） */
+	NavState    = NAV_MANUAL;
+	NavSpeedCmd = 0;
+	NavTurnCmd  = 0;
+	NavEvent    = 0;
 }
 
 /**

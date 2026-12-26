@@ -143,3 +143,5 @@ PWM PA8/PA9（TIM1）、方向 PA10/PA11、编码器 PA0/PA1（TIM2 左）、PA6
 - `Docs\航点导航说明.md` —— 航点原理
 
 - 转向环也加积分分离：`TURN_INT_SEP=1.0` 转/秒（|Error0| 大于它时只走 P 项）
+
+- 每次 K1 启动：PID 积分清零（原有）、`Navigation_Reset()` 无条件回 MANUAL 并清 `NavSpeedCmd/NavTurnCmd/NavEvent`、`SpeedSet=0`

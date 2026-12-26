@@ -1,4 +1,4 @@
-﻿#include "stm32f10x.h"                  // Device header
+#include "stm32f10x.h"                  // Device header
 #include <string.h>
 #include <stdlib.h>
 #include "Serial.h"
@@ -90,7 +90,7 @@ static void Telemetry_Parse(char *p)
 				
 				Navigation_Stop();						/* 摇杆 = 手动，退出航点导航 */
 				NavSpeedCmd = lv / 25.0f;
-				NavTurnCmd  = rh / 50.0f;	/* 摇杆转向再减半：RH±100 → ±1 转/秒差速 */
+				NavTurnCmd  = rh / 40.0f;	/* 摇杆转向再减半：RH±100 → ±1 转/秒差速 */
 				SpeedSet = NavSpeedCmd * WHEEL_CIRC;
 				
 				/* 收到摇杆就回显（只在值变化时打，避免刷屏） */

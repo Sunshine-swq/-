@@ -163,6 +163,7 @@ void App_Arm(void)
 	TurnPID.Target = 0;
 	NavSpeedCmd = 0;
 	NavTurnCmd = 0;
+	SpeedSet = 0;
 	DifPWM = 0;
 	
 	RunFlag = 1;
