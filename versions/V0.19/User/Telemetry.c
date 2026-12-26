@@ -1,0 +1,194 @@
+﻿#include "stm32f10x.h"                  // Device header
+#include <string.h>
+#include <stdlib.h>
+#include "Serial.h"
+#include "Attitude.h"
+#include "Control.h"
+#include "Telemetry.h"
+
+/**
+  * 上位机通信（蓝牙 / USB-TTL，USART3，PB10/PB11，9600）
+  *
+  * 【发出去】每 100ms 一帧波形，格式可切换：
+  *     1 = VOFA+ FireWater ： plot:Angle,AngleAcc,AngleGro,AngleOut\r\n
+  *     0 = 江协科技（江科大）方括号： [plot,Angle,AngleAcc,AngleGro,AngleOut]\r\n
+  *
+  * 【收进来】用江协串口助手发命令（方括号包起来，不需要换行）：
+  *     [AP,5.0]        改角度环 Kp
+  *     [AI,0.1]        改角度环 Ki
+  *     [AD,5.0]        改角度环 Kd
+  *     [P]             打印当前 Kp/Ki/Kd
+  *     [F,1] / [F,0]   切换输出格式；[F] 查询
+  *     [A]             启动（停止只能用 K1 / K4，[D] 已关闭）
+  */
+#define TELEM_USE_FIREWATER	1
+uint8_t TelemFireWater = TELEM_USE_FIREWATER;
+
+#define TELEM_PERIOD_MS		100
+
+static uint16_t TelemetryTime;
+
+void Telemetry_Init(void)
+{
+	TelemetryTime = 0;
+	BlueSerial_Printf("\r\nBalanceOnly+Speed ready\r\n");
+	BlueSerial_Printf("[boot,por=%d,pin=%d,sw=%d,wdt=%d]\r\n",
+	                  RCC_GetFlagStatus(RCC_FLAG_PORRST) != RESET,
+	                  RCC_GetFlagStatus(RCC_FLAG_PINRST) != RESET,
+	                  RCC_GetFlagStatus(RCC_FLAG_SFTRST) != RESET,
+	                  RCC_GetFlagStatus(RCC_FLAG_WWDGRST) != RESET);
+	RCC_ClearFlag();
+	BlueSerial_Printf("cmd: [slider,AngleKp,5] [slider,SpeedKp,2.0] [S,0.3] [P]\r\n");
+	BlueSerial_Printf("key: K1 run/stop  K2/K3 speed  K2long page  K4 stop\r\n");
+}
+
+/**
+  * @brief  解析一条命令（内容不含方括号）
+  */
+static void Telemetry_Parse(char *p)
+{
+	char  *tok;
+	char   name[12];
+	uint8_t n;
+	float  v = 0.0f;
+	
+	/* ---- 名字：到 ':' 或 ',' 或空格为止，统一转大写 ---- */
+	while (*p == ' ') { p++; }
+	n = 0;
+	while ((*p != '\0') && (*p != ':') && (*p != ',') && (*p != ' ') && (n < sizeof(name) - 1))
+	{
+		char c = *p++;
+		if (c >= 'a' && c <= 'z') { c = (char)(c - 'a' + 'A'); }
+		name[n++] = c;
+	}
+	name[n] = '\0';
+	
+	if ((*p == ':') || (*p == ',')) { p++; }	/* 跳过分隔符 */
+	
+	tok = strtok(p, ",");
+	if (tok != NULL)
+	{
+		/* 江协滑条：[slider,AP,5] → 第二个字段是参数名，第三个是值 */
+		if (strcmp(name, "SLIDER") == 0)
+		{
+			char sub[12];
+			uint8_t m = 0;
+			while ((*tok != '\0') && (m < sizeof(sub) - 1))
+			{
+				char c = *tok++;
+				if (c >= 'a' && c <= 'z') { c = (char)(c - 'a' + 'A'); }
+				if (c != ' ') { sub[m++] = c; }
+			}
+			sub[m] = '\0';
+			n = 0;
+			while ((sub[n] != '\0') && (n < sizeof(name) - 1)) { name[n] = sub[n]; n++; }
+			name[n] = '\0';
+			
+			tok = strtok(NULL, ",");
+			v = (tok != NULL) ? atof(tok) : 0.0f;
+		}
+		else
+		{
+			v = atof(tok);
+		}
+	}
+	
+	/* ---- 角度环调参 ----
+	 *   江协原版：[slider,AngleKp,5] / [slider,AngleKi,0.1] / [slider,AngleKd,5]
+	 *   也兼容短名：[AP,5] / [slider,AP,5] / [AI,..] / [AD,..] / [AK,..] */
+	if ((strcmp(name, "AP") == 0) || (strcmp(name, "ANGLEKP") == 0))
+	{ AnglePID.Kp = v; BlueSerial_Printf("[ok,kp,%.2f]\r\n", v); return; }
+	if ((strcmp(name, "AI") == 0) || (strcmp(name, "ANGLEKI") == 0))
+	{ AnglePID.Ki = v; BlueSerial_Printf("[ok,ki,%.2f]\r\n", v); return; }
+	if ((strcmp(name, "AD") == 0) || (strcmp(name, "AK") == 0) || (strcmp(name, "ANGLEKD") == 0))
+	{ AnglePID.Kd = v; BlueSerial_Printf("[ok,kd,%.2f]\r\n", v); return; }
+	
+	/* ---- 速度环调参：SpeedKp / SpeedKi / SpeedKd ---- */
+	if ((strcmp(name, "SP") == 0) || (strcmp(name, "SPEEDKP") == 0))
+	{ SpeedPID.Kp = v; BlueSerial_Printf("[ok,skp,%.2f]\r\n", v); return; }
+	if ((strcmp(name, "SI") == 0) || (strcmp(name, "SPEEDKI") == 0))
+	{ SpeedPID.Ki = v; BlueSerial_Printf("[ok,ski,%.2f]\r\n", v); return; }
+	if ((strcmp(name, "SD") == 0) || (strcmp(name, "SPEEDKD") == 0))
+	{ SpeedPID.Kd = v; BlueSerial_Printf("[ok,skd,%.2f]\r\n", v); return; }
+	
+	/* ---- 速度设定（m/s）：[S,0.3] ---- */
+	if (strcmp(name, "S") == 0)
+	{
+		App_SetSpeed(v);
+		BlueSerial_Printf("[ok,spd,%.2f]\r\n", SpeedSet);
+		return;
+	}
+	
+	/* ---- 调试：打印编码器速度/角度/零点： [E] ---- */
+	if (strcmp(name, "E") == 0)
+	{
+		BlueSerial_Printf("[enc,L=%.2f,R=%.2f,Ave=%.2f,Ang=%.1f,Trim=%.1f]\r\n",
+		                  LeftSpeed, RightSpeed, AveSpeed, Angle, AngleTrim);
+		return;
+	}
+	
+	if (strcmp(name, "P") == 0)
+	{
+		BlueSerial_Printf("[pid,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f]\r\n",
+		                  AnglePID.Kp, AnglePID.Ki, AnglePID.Kd,
+		                  SpeedPID.Kp, SpeedPID.Ki, SpeedPID.Kd);
+		return;
+	}
+	
+	/* ---- 输出格式 ---- */
+	if (strcmp(name, "F") == 0)
+	{
+		if (tok != NULL)
+		{
+			TelemFireWater = (v != 0.0f) ? 1 : 0;
+			BlueSerial_Printf("[ok,format=%s]\r\n", TelemFireWater ? "firewater" : "jiangxie");
+		}
+		else
+		{
+			BlueSerial_Printf("[format,%s]\r\n", TelemFireWater ? "firewater" : "jiangxie");
+		}
+		return;
+	}
+	
+	/* ---- 启停 ---- */
+	if (strcmp(name, "A") == 0)
+	{
+		if (RunFlag) { BlueSerial_Printf("[err,already running]\r\n"); return; }
+		App_Arm();
+		return;
+	}
+	/* [D] 停止【已按要求关闭】：停止只能按 K1 / K4 */
+	/* if (strcmp(name, "D") == 0) { App_Disarm(); return; } */
+}
+
+/**
+  * @brief  收到一包就解析一包，主循环里调用
+  */
+void Telemetry_Poll(void)
+{
+	if (BlueSerial_RxFlag == 1)
+	{
+		Telemetry_Parse(BlueSerial_RxPacket);
+		BlueSerial_RxFlag = 0;
+	}
+}
+
+void Telemetry_Update(void)
+{
+	if ((uint16_t)(TickMs - TelemetryTime) < TELEM_PERIOD_MS)
+	{
+		return;
+	}
+	TelemetryTime = TickMs;
+	
+	if (TelemFireWater)
+	{
+		BlueSerial_Printf("plot:%.2f,%.2f,%.2f,%.2f\r\n",
+		                  Angle, AngleAcc, AngleGro, AnglePID.Out);
+	}
+	else
+	{
+		BlueSerial_Printf("[plot,%.2f,%.2f,%.2f,%.2f]\r\n",
+		                  Angle, AngleAcc, AngleGro, AnglePID.Out);
+	}
+}
