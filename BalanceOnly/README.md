@@ -149,3 +149,5 @@ PWM PA8/PA9（TIM1）、方向 PA10/PA11、编码器 PA0/PA1（TIM2 左）、PA6
 - **AngleTrim 只在标定时记一次**（和陀螺零偏一起固定）：之后 K1 只启停不再改；想改长按 K1 重标定
 
 - **松手减速斜坡**：命令非 0 时 `SpeedPID.Target = NavSpeedCmd` 直给；命令归 0 后 `SpeedCmdEff` 每 50ms 最多降 `SPEED_DECEL_STEP=1.5` 转/秒，刹车倾角不突反
+
+- 停稳判定 `STOP_SPEED_TOL=0.15` 转/秒：无速度命令且 |AveSpeed|<它 → 目标角直接回 `AngleTrim`（不再让刹车输出把目标角压在 -14 一侧，避免过冲后反向走一段）

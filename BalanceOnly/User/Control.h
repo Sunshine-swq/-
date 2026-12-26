@@ -23,6 +23,7 @@
 #define SPEED_INT_SEP		1.0f		/* 速度环积分分离阈值（转/秒）：|误差|>它时不积分 */
 #define TURN_INT_SEP		1.0f		/* 转向环积分分离阈值（转/秒）：|误差|>它时不积分 */
 #define SPEED_DECEL_STEP	1.50f		/* 松手减速斜坡：每 50ms 最多降这么多 转/秒 */
+#define STOP_SPEED_TOL		0.15f		/* 停在原地判据（转/秒）：无命令且|速度|<它 → 目标角直接回 AngleTrim */
 
 /* ---- 保护（江协：|Angle| > 50° 判定倒地，自动停） ---- */
 #define FALL_ANGLE			70.0f

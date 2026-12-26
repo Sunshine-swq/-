@@ -459,6 +459,15 @@ void TIM4_IRQHandler(void)
 				
 				AnglePID.Target = SPEED_LOOP_DIR * SpeedPID.Out + AngleTrim;
 				
+				/* 已经停稳（没有速度命令、滤波后的速度已经很小）→ 目标角直接回 AngleTrim：
+				 * 不再让速度环的刹车输出把目标角压在 -14 那一边，避免冲过头、
+				 * 往反方向再走一段。若被推动了（速度超过阈值）→ 恢复速度环控制。 */
+				if ((NavSpeedCmd > -0.01f) && (NavSpeedCmd < 0.01f) &&
+				    (AveSpeed > -STOP_SPEED_TOL) && (AveSpeed < STOP_SPEED_TOL))
+				{
+					AnglePID.Target = AngleTrim;
+				}
+				
 				TurnPID.Target = NAV_TURN_FEED * NavTurnCmd;
 				TurnPID.Actual = DifSpeed;
 				PID_Update(&TurnPID);
