@@ -20,10 +20,8 @@ BalanceCar/                  最新完整工程（V0.68），Keil 直接打开 P
 ├── Hardware/        Motor、PWM、Encoder、Key、Serial、MPU6050、OLED、MyI2C、LED
 ├── System/          Delay、Timer（TIM4 1ms）
 ├── Start/ Library/  STM32F10x SPL
-└── Docs/            完整工程解读.md、航点导航说明.md
 versions/                     每个调试版本一份完整工程（可单独编译）
 ├── V0.01/ … V0.68/          每版: 完整源码 + 版本说明.md
-docs（在 BalanceCar/Docs 里）
 ```
 
 ## 版本管理
@@ -148,5 +146,3 @@ docs（在 BalanceCar/Docs 里）
 | 速度 | SPEED_SET_MAX 0.45 m/s、SPEED_STEP 0.10 |
 | 滤波 | SPEED_LPF_A 0.5、编码器 3 点中值 + 变化率限幅、姿态野值限幅 300°/s、10° |
 
-详细说明看 `BalanceCar/Docs/完整工程解读.md`（从上电、1ms 中断、三个环、PID 到串口命令，逐步讲解）
-和 `BalanceCar/Docs/航点导航说明.md`。

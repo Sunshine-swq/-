@@ -132,13 +132,6 @@ PWM PA8/PA9（TIM1）、方向 PA10/PA11、编码器 PA0/PA1（TIM2 左）、PA6
 - 按键消抖加强：按下至少 3 个采样(60ms)、松手后再确认 1 个采样、触发后冷却 320ms（`Key.c` 的 `KEY_HOLD_MIN/KEY_COOLDOWN`）
 
 
-## 文档
-
-- `Docs\完整工程解读.md` —— 从 main、1ms 中断、三个环到串口命令的逐步说明
-- `Docs\工程解读.md` —— 按当前代码的整套工程解读（上电、定时中断、三环、协议、导航、参数）
-- `Docs\调试记录.md` —— 调试过程记录（现象 / 原因 / 改动，附关键串口数据）
-- `Docs\航点导航说明.md` —— 航点原理
-
 - 转向环也加积分分离：`TURN_INT_SEP=1.0` 转/秒（|Error0| 大于它时只走 P 项）
 
 - 每次 K1 启动：PID 积分清零（原有）、`Navigation_Reset()` 无条件回 MANUAL 并清 `NavSpeedCmd/NavTurnCmd/NavEvent`、`SpeedSet=0`
