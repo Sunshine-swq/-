@@ -140,6 +140,10 @@ PCB/                           PCB 工程文件 BalanceCar_PCB.epro2（立创 ED
 
 完整命令表见 [`BalanceCar/README.md`](BalanceCar/README.md)。
 
+**模拟按键**：`key,1,down` / `key,1,up`（也可发方括号 `[key,1,down]`、`[key,1,up]`）——
+按住 `down` 到 `up` 的时长决定短按（<1s）还是长按（≥1s），对应 K1~K4（1~4 短按，11~14 长按），
+和物理按键走同一套处理。例如按住 1 秒再松开发 `key,1,down` → 1 秒后 `key,1,up`，就相当于长按 K1（下次启动重标）。
+
 ---
 
 ## 5. 快速开始
