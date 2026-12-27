@@ -14,7 +14,7 @@
 | 测速 | **我们的轮子**：`Encoder_Get / 1320 / 0.05`（11 线×4×减速比 30，转/秒） |
 | 混控 | `Left = AvePWM + DifPWM/2`，`Right = AvePWM - DifPWM/2` |
 | 角度环目标 | `AnglePID.Target = SpeedPID.Out + AngleTrim`（**AngleTrim = 按 K1 时的角度**） |
-| 倒地保护 | `|Angle| > 50° → RunFlag = 0` |
+| 倒地保护 | `|Angle − AngleTrim| > 60° → RunFlag = 0` |
 | 控制周期 | 角度环 10ms，速度/转向环 50ms |
 | `SPEED_LOOP_DIR` | 速度环符号：`-1` = `Target = -SpeedPID.Out`（这台车实测要 -1）；原版是 +Out |
 | `SpeedSet` / `[S,0.3]` / K2K3 | 速度给定 = `SpeedSet / WHEEL_CIRC` → `SpeedPID.Target` |
@@ -23,7 +23,7 @@
 | OLED 2 页 | K2 长按翻页 |
 | `[E]` / `[P]` / `[A]` | 调试 / 打印参数 / 串口启动 |
 
-> 说明：`[D]` 仍是关掉的（停止用 K1 / K4）；倒地保护这次按重新打开了（`|Angle|>50°` 自动停，串口会打 `[err,fall,Ang=..]`）。
+> 说明：`[D]` 仍是关掉的（停止用 K1 / K4）；倒地保护这次按重新打开了（`|Angle−AngleTrim|>60°` 自动停，串口会打 `[err,fall,Ang=..]`）。
 
 ## 参数
 

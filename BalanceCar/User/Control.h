@@ -26,7 +26,7 @@
 #define STOP_SPEED_TOL		0.15f		/* 停在原地判据（转/秒）：无命令且|速度|<它 → 目标角直接回 AngleTrim */
 
 /* ---- 保护（参考：|Angle| > 50° 判定倒地，自动停） ---- */
-#define FALL_ANGLE			70.0f
+#define FALL_ANGLE			60.0f
 #define ARM_ANGLE			50.0f		/* 启动时车必须基本立正 */
 
 /* 倒地自动停机开关：1 = 原版（|Angle|>50° 自动停）；0 = 关闭，只有 K1/K4 能停 */
