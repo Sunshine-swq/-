@@ -190,6 +190,7 @@ PCB/                           PCB 工程文件 BalanceCar_PCB.epro2（立创 ED
 - 参数（PID 等）**在线修改后不保存**，断电/复位会回到代码里的默认值；要永久生效改 `User/main.c` 顶部的 PID 初值
 - 串口 9600：自动 `[plot,Angle,Target]` 每 100ms 一帧；要看 `[st]` 状态帧发 `[N,1]`（默认关，省带宽）
 - 摇杆用裸行 `joystick,0,50,0,0\r\n`，发送频率别太高（10~20Hz 即可），否则 9600 会挤
+- **摇杆超时**：连续 400ms 收不到 `joystick` 包（蓝牙/上位机断开）→ 自动把速度/转向命令清零并减速停稳，继续保持直立（`JOY_TIMEOUT_MS=400`，`User/Control.h`）
 - OLED、MPU 各自独立 I2C（PB8/PB9 与 PB12/PB13），接线不要接错
 
 **方向 / 符号（没装反就不用动）**

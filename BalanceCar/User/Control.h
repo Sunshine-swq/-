@@ -24,6 +24,7 @@
 #define TURN_INT_SEP		1.0f		/* 转向环积分分离阈值（转/秒）：|误差|>它时不积分 */
 #define SPEED_DECEL_STEP	1.50f		/* 松手减速斜坡：每 50ms 最多降这么多 转/秒 */
 #define STOP_SPEED_TOL		0.15f		/* 停在原地判据（转/秒）：无命令且|速度|<它 → 目标角直接回 AngleTrim */
+#define JOY_TIMEOUT_MS		400		/* 摇杆超时(ms)：超过这么久没收到 joystick 包 → 认为松手，命令归零 */
 
 /* ---- 保护（参考：|Angle| > 50° 判定倒地，自动停） ---- */
 #define FALL_ANGLE			70.0f
@@ -59,6 +60,8 @@ extern float AveSpeed;
 extern float DifSpeed;				/* 左右速度差（转/秒） */
 extern float SpeedSet;				/* 手动速度设定（m/s） */
 extern float SpeedCmdEff;		/* 松手减速斜坡后的目标速度（转/秒） */
+extern volatile uint16_t LastJoyTick;	/* 最后一次收到摇杆包的 TickMs */
+extern uint8_t JoyActive;			/* 1 = 速度命令来自摇杆，超时后自动归零 */
 extern float OdoScale;				/* 里程计比例校准（默认 1.0） */
 extern float AngleTrim;				/* 平衡目标角 = 按 K1 标定时的 Angle */
 

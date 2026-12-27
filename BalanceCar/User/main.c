@@ -206,6 +206,7 @@ void App_SetSpeed(float mps)
 	if (mps < -SPEED_SET_MAX) { mps = -SPEED_SET_MAX; }
 	
 	SpeedSet = mps;
+	JoyActive = 0;						/* 手动给速度后不再受摇杆超时影响 */
 	Navigation_Stop();						/* 手动调速 = 退出航点导航 */
 	NavSpeedCmd = SpeedSet / WHEEL_CIRC;	/* m/s → 转/秒 */
 	NavTurnCmd = 0;
@@ -441,6 +442,15 @@ void TIM4_IRQHandler(void)
 			
 			if (RunFlag)
 			{
+				/* 摇杆超时：蓝牙/上位机断开、收不到 joystick 包 → 认为松手，
+				 * 速度/转向命令归零；随后走减速斜坡停稳，继续保持平衡。 */
+				if (JoyActive && ((uint16_t)(TickMs - LastJoyTick) > JOY_TIMEOUT_MS))
+				{
+					JoyActive = 0;
+					NavSpeedCmd = 0;
+					NavTurnCmd = 0;
+				}
+				
 				/* 松手减速斜坡：
 				 *   - 摇杆/导航给了速度 → 直接用 NavSpeedCmd（加速不拖延）
 				 *   - 命令变成 0（松手/到点/停车）→ 目标速度每 50ms 最多降 SPEED_DECEL_STEP，
