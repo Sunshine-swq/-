@@ -30,8 +30,6 @@ uint8_t TelemFireWater = TELEM_USE_FIREWATER;
 static uint16_t TelemetryTime;
 static uint16_t TelemetryTime2;		/* 状态帧 500ms */
 uint8_t TelemEnable = 0;			/* 0=默认不发 [st] 状态帧（plot 照发）；[N,1] 可打开 */
-volatile uint16_t LastJoyTick = 0;	/* 最近一次收到摇杆包的时间 */
-uint8_t JoyActive = 0;			/* 1 = 当前速度/转向命令由摇杆在给 */
 
 void Telemetry_Init(void)
 {
@@ -94,8 +92,6 @@ static void Telemetry_Parse(char *p)
 				NavSpeedCmd = lv / 25.0f;
 				NavTurnCmd  = rh / 40.0f;	/* 摇杆转向再减半：RH±100 → ±1 转/秒差速 */
 				SpeedSet = NavSpeedCmd * WHEEL_CIRC;
-				LastJoyTick = TickMs;				/* 摇杆心跳计时 */
-				JoyActive = 1;
 				
 				/* 收到摇杆就回显（只在值变化时打，避免刷屏） */
 				{
@@ -192,7 +188,6 @@ static void Telemetry_Parse(char *p)
 		if (n >= 2)
 		{
 			/* 每发一个点，就把"现在这个静止位置"当作原点、车头方向当作 +X */
-			JoyActive = 0;
 			Navigation_Reset();
 			Navigation_SetPath(xy, (uint8_t)(n / 2));
 			BlueSerial_Printf("[ok,goto,%d]\r\n", (int)(n / 2));
@@ -207,7 +202,6 @@ static void Telemetry_Parse(char *p)
 	/* ---- 回原点（到点后转回初始朝向） ---- */
 	if ((strcmp(name, "RETURN") == 0) || (strcmp(name, "RET") == 0))
 	{
-		JoyActive = 0;
 		Navigation_ReturnHome();
 		return;
 	}
