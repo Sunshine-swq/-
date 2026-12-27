@@ -82,6 +82,7 @@ BalanceCar/                    最新完整工程（V0.80），Keil 直接打开
 versions/                      每个调试版本一份完整工程（可单独编译）
 └── V0.01/ … V0.80/           每版：完整源码 + Project.uvprojx + 版本说明.md
 PCB/                           PCB 工程文件 BalanceCar_PCB.epro2（立创 EDA Pro）
+report/                        技术报告.pdf
 tools/                         蓝牙串口.exe（串口/摇杆调试上位机）
 ```
 
