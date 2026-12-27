@@ -81,10 +81,12 @@ static void Telemetry_Parse(char *p)
 		if (strcmp(name, "KEY") == 0)
 		{
 			char *sAct = strtok(NULL, ",");
+			while ((sAct != NULL) && (*sAct == ' ')) { sAct++; }
 			
 			if (sAct != NULL)
 			{
 				uint8_t k = (uint8_t)atoi(tok);
+				BlueSerial_Printf("[ok,key,%d,%s]\r\n", (int)k, sAct);
 				if ((k >= 1) && (k <= 4))
 				{
 					if ((sAct[0] == 'd') || (sAct[0] == 'D'))
@@ -353,6 +355,8 @@ void Telemetry_Event(void)
   */
 void Telemetry_Poll(void)
 {
+	BlueSerial_IdlePoll();
+	
 	if (BlueSerial_RxFlag == 1)
 	{
 		Telemetry_Parse(BlueSerial_RxPacket);

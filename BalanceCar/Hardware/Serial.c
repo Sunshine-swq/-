@@ -1,6 +1,7 @@
 ﻿#include "stm32f10x.h"                  // Device header
 #include <stdio.h>
 #include <stdarg.h>
+#include "Control.h"		/* TickMs：裸行空闲结束判断 */
 
 /**
   * 蓝牙串口：USART3，PB10=TX，PB11=RX
@@ -20,6 +21,9 @@
 
 char BlueSerial_RxPacket[100];
 uint8_t BlueSerial_RxFlag;
+static volatile uint8_t  RxState = 0;	/* 0=空闲 1=[..] 2=裸行 */
+static volatile uint8_t  pRxPacket = 0;
+static volatile uint16_t RxLastTick = 0;	/* 最后一次收到字节的时刻 */
 
 void BlueSerial_Init(void)
 {
@@ -127,12 +131,11 @@ void BlueSerial_Printf(char *format, ...)
   */
 void USART3_IRQHandler(void)
 {
-	static uint8_t RxState = 0;		/* 0=空闲 1=[..] 模式 2=裸行(joystick)模式 */
-	static uint8_t pRxPacket = 0;
 	
 	if (USART_GetITStatus(USART3, USART_IT_RXNE) == SET)
 	{
 		uint8_t RxData = (uint8_t)USART_ReceiveData(USART3);
+		RxLastTick = TickMs;
 		
 		if (RxState == 0)
 		{
@@ -193,5 +196,19 @@ void USART3_IRQHandler(void)
 	if (USART_GetFlagStatus(USART3, USART_FLAG_ORE) == SET)
 	{
 		(void)USART_ReceiveData(USART3);
+	}
+}
+
+/**
+  * @brief  裸行没有换行时：空闲 20ms 就认为这一包结束（主循环每圈调用）
+  */
+void BlueSerial_IdlePoll(void)
+{
+	if ((RxState == 2) && (BlueSerial_RxFlag == 0) && (pRxPacket > 0) &&
+	    ((uint16_t)(TickMs - RxLastTick) >= 20u))
+	{
+		BlueSerial_RxPacket[pRxPacket] = '\0';
+		BlueSerial_RxFlag = 1;
+		RxState = 0;
 	}
 }
