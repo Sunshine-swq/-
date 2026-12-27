@@ -62,6 +62,8 @@
 
 > 速度单位是**转/秒（电机输出轴）**：`SpeedSet[m/s] / 0.2136 = 转/秒`。
 
+> PCB 工程：`PCB/BalanceCar_PCB.epro2`（立创 EDA Pro 工程文件，可直接打开查看/修改布线与元件）。
+
 ---
 
 ## 3. 工程目录
@@ -79,6 +81,7 @@ BalanceCar/                    最新完整工程（V0.80），Keil 直接打开
 └── keilkill.bat               清理编译产物
 versions/                      每个调试版本一份完整工程（可单独编译）
 └── V0.01/ … V0.80/           每版：完整源码 + Project.uvprojx + 版本说明.md
+PCB/                           PCB 工程文件 BalanceCar_PCB.epro2（立创 EDA Pro）
 ```
 
 | 目录/文件 | 作用 |
