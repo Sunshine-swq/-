@@ -64,6 +64,7 @@ extern float AngleTrim;				/* 平衡目标角 = 按 K1 标定时的 Angle */
 
 /* ---- 开机毫秒数（1ms 中断里累加） ---- */
 extern volatile uint16_t TickMs;
+extern volatile uint8_t KeySimEvent;	/* 串口模拟的按键事件（1~4 短按 / 11~14 长按） */
 
 /* ---- 启停 / 调速 ---- */
 void App_Arm(void);

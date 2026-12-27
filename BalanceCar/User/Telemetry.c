@@ -30,6 +30,9 @@ uint8_t TelemFireWater = TELEM_USE_FIREWATER;
 static uint16_t TelemetryTime;
 static uint16_t TelemetryTime2;		/* 状态帧 500ms */
 uint8_t TelemEnable = 0;			/* 0=默认不发 [st] 状态帧（plot 照发）；[N,1] 可打开 */
+volatile uint8_t KeySimEvent = 0;	/* 串口模拟出的按键事件（给主循环） */
+static uint8_t  KeySimNum = 0;		/* 当前被按下的键号 */
+static uint16_t KeySimTick = 0;		/* down 的时刻 */
 
 void Telemetry_Init(void)
 {
@@ -72,6 +75,37 @@ static void Telemetry_Parse(char *p)
 	tok = strtok(p, ",");
 	if (tok != NULL)
 	{
+		/* ---- 按键模拟：key,1,down / key,1,up（也支持方括号 [key,1,down]） ----
+		 *   串口/蓝牙发 down/up，主循环按“按下时长”生成短按/长按事件
+		 *   （1~4 / 11~14），与物理按键走同一套 KeyNum 处理。 */
+		if (strcmp(name, "KEY") == 0)
+		{
+			char *sAct = strtok(NULL, ",");
+			
+			if (sAct != NULL)
+			{
+				uint8_t k = (uint8_t)atoi(tok);
+				if ((k >= 1) && (k <= 4))
+				{
+					if ((sAct[0] == 'd') || (sAct[0] == 'D'))
+					{
+						KeySimNum  = k;
+						KeySimTick = TickMs;
+					}
+					else if ((sAct[0] == 'u') || (sAct[0] == 'U'))
+					{
+						if (KeySimNum == k)
+						{
+							uint16_t dur = (uint16_t)(TickMs - KeySimTick);
+							KeySimEvent = (dur >= 1000u) ? (uint8_t)(10 + k) : k;
+							KeySimNum = 0;
+						}
+					}
+				}
+			}
+			return;
+		}
+		
 		/* ---- 摇杆：[joystick,LH,LV,RH,RV]（也可以发裸文本行） ----
 		 *   LV → 速度（转/秒）：SpeedPID.Target = LV / 25.0
 		 *   RH → 转向（差速）：TurnPID.Target  = RH / 25.0

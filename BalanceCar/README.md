@@ -81,6 +81,7 @@ PID_t TurnPID  = { .Kp=4, .Ki=3, .Kd=0, ... };
 | `[E]` | 打印 `L,R,Ave,Dif,Ang,SpO,SpT,ApT,TuO` |
 | `[Q]` | 调试快照（三行）：角度/目标/陀螺、PWM/速度、三个环的 Target/Out |
 | `[A]` | 启动（`[D]` 已禁用；停止用 K1 / K4） |
+| `key,1,down` / `key,1,up`（或 `[key,1,down]`）| 模拟按键 1~4：down→up 时长 <1s 短按、≥1s 长按（11~14） |
 
 ## 航点导航
 

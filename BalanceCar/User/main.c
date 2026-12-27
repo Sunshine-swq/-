@@ -241,6 +241,11 @@ int main(void)
 	while (1)
 	{
 		KeyNum = Key_GetNum();
+		if (KeySimEvent)				/* 串口模拟的按键事件 */
+		{
+			KeyNum = KeySimEvent;
+			KeySimEvent = 0;
+		}
 		if (KeyNum != 0)
 		{
 			/* 每次按键事件都向上位机发一条提示 */

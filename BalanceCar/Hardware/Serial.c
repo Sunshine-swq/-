@@ -141,10 +141,10 @@ void USART3_IRQHandler(void)
 				RxState = 1;
 				pRxPacket = 0;
 			}
-			else if ((RxData == 'j' || RxData == 'J' || RxData == 'r' || RxData == 'R')
+			else if ((RxData == 'j' || RxData == 'J' || RxData == 'r' || RxData == 'R' || RxData == 'k' || RxData == 'K')
 			         && BlueSerial_RxFlag == 0)
 			{
-				/* 裸文本行：joystick,LH,LV,RH,RV */
+				/* 裸文本行：joystick,... / return / key,1,down */
 				RxState = 2;
 				pRxPacket = 0;
 				BlueSerial_RxPacket[pRxPacket] = (char)RxData;
