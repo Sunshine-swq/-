@@ -85,11 +85,11 @@ PID_t TurnPID  = { .Kp=4, .Ki=3, .Kd=0, ... };
 | `[Q]` | 调试快照（三行）：角度/目标/陀螺、PWM/速度、三个环的 Target/Out |
 | `[A]` | 启动（`[D]` 已禁用；停止用 K1 / K4） |
 
-## 航点导航（从 BalanceCar 移植）
+## 航点导航
 
 - 坐标系：原点 = 按 K1 启动时的位置；+X = 当时车头方向；+Y = 左侧
 - 航向：`Yaw`（陀螺）+ 编码器差速融合（`WHEEL_BASE=0.130m`、`YAW_ENC_K=0.02`）
-- 位置环参数：到点 5cm、超时 30s、巡航 0.45m/s（和 BalanceCar 一样）
+- 位置环参数：到点 5cm、超时 30s、巡航 0.45m/s
 - 事件提示：`[wp,1,1]`、`[arrived]`、`[err,nav timeout]`
 - 导航中发 `[S]` / 摇杆 / `[T]` 会 `Navigation_Stop()` 退回手动
 
@@ -97,7 +97,6 @@ PID_t TurnPID  = { .Kp=4, .Ki=3, .Kd=0, ... };
 
 ## ⚠️ 编码器方向
 
-- 现在 `ENCODER_L_INVERT = 0`、`ENCODER_R_INVERT = 1`（实测右轮反）
 - 推车向前时 `L`、`R` 都应为正；不对就改 `Hardware\Encoder.c` 的宏
 
 ## 文件
