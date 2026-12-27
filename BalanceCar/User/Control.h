@@ -12,7 +12,7 @@
 #define ENC_COUNTS_PER_REV	1320.0f		/* 11 线 × 4 倍频 × 减速比 30（JGB37-520 330转/分 那款） */
 #define WHEEL_CIRC			0.2136f		/* 轮子外径 6.8cm → π×0.068 ≈ 0.2136 m */
 #define METERS_PER_COUNT	(WHEEL_CIRC / ENC_COUNTS_PER_REV)
-#define WHEEL_BASE			0.130f		/* 左右轮距（米） */
+#define WHEEL_BASE			0.176f		/* 左右轮距（米） */
 #define YAW_ENC_K			0.02f		/* 编码器航向和陀螺航向融合系数 */
 #define NAV_TURN_FEED		1			/* NavTurnCmd → TurnPID.Target 符号；导航拐反了改 -1 */
 

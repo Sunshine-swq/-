@@ -58,7 +58,7 @@
 |---|---|---|
 | `ENC_COUNTS_PER_REV` | 1320 | 每圈编码器计数 |
 | `WHEEL_CIRC` | 0.2136 m | 轮周长（速度换算用） |
-| `WHEEL_BASE` | 0.130 m | 左右轮距（航向融合用） |
+| `WHEEL_BASE` | 0.176 m | 左右轮距（航向融合用） |
 
 > 速度单位是**转/秒（电机输出轴）**：`SpeedSet[m/s] / 0.2136 = 转/秒`。
 
@@ -214,7 +214,7 @@ PCB/                           PCB 工程文件 BalanceCar_PCB.epro2（立创 ED
 | 速度环 | Kp 2.0 / Ki 0.05 / Kd 0 / Out ±20（输出=目标倾角）/ 积分分离 1.0 / ErrorInt ±150 |
 | 转向环 | Kp 3.0 / Ki 0.6 / Kd 0 / Out ±25 / 积分分离 1.0 / ErrorInt ±20 |
 | 周期 | 角度环 10ms（100Hz）/ 速度、转向环 50ms（20Hz） |
-| 机械 | ENC 1320、WHEEL_CIRC 0.2136、WHEEL_BASE 0.130 |
+| 机械 | ENC 1320、WHEEL_CIRC 0.2136、WHEEL_BASE 0.176 |
 | 保护 | FALL_ANGLE 70°、ARM_ANGLE 50°、FALL_PROTECT 1 |
 | 速度 | SPEED_SET_MAX 0.45 m/s、SPEED_STEP 0.10 |
 | 滤波 | SPEED_LPF_A 0.5、编码器 3 点中值 + 变化率限幅、姿态野值限幅 300°/s、10° |

@@ -85,7 +85,7 @@ PID_t TurnPID  = { .Kp=4, .Ki=3, .Kd=0, ... };
 ## 航点导航
 
 - 坐标系：原点 = 按 K1 启动时的位置；+X = 当时车头方向；+Y = 左侧
-- 航向：`Yaw`（陀螺）+ 编码器差速融合（`WHEEL_BASE=0.130m`、`YAW_ENC_K=0.02`）
+- 航向：`Yaw`（陀螺）+ 编码器差速融合（`WHEEL_BASE=0.176m`、`YAW_ENC_K=0.02`）
 - 位置环参数：到点 5cm、超时 30s、巡航 0.45m/s
 - 事件提示：`[wp,1,1]`、`[arrived]`、`[err,nav timeout]`
 - 导航中发 `[S]` / 摇杆 / `[T]` 会 `Navigation_Stop()` 退回手动
